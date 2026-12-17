@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Read(./**)",
+      "Edit(./docs/**)"
+    ],
+    "deny": [
+      "Edit(./docs/reference/**)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

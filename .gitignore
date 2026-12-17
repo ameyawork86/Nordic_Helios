@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js and build output
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files
+.env*
+!.env.example
+
+# Logs and caches
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.eslintcache
+.turbo/
+.vercel/
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Reference source documents: kept locally, never committed
+/docs/reference/
+
+# Working drafts: kept locally, not committed
+/docs/prd/nordic-helios-frontend-PRD-v0.1.md
+/docs/prd/nordic-helios-frontend-PRD-v0.2.md
+/docs/research/_raw-*.md
+/docs/content/_current-site-raw.md

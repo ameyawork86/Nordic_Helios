@@ -1,0 +1,521 @@
+/*
+ * Redesign effects (Proposed, 17 Dec 2026). Imported by src/app/globals.css.
+ *
+ * Everything here reads the motion tokens in tokens.css:
+ *   - entrances and transitions use --motion-duration-*, which resolve to 0
+ *     under prefers-reduced-motion and the footer "Reduce motion" toggle;
+ *   - decorative loops (aurora drift, marquee, floating card) read
+ *     --motion-play, which is "paused" in the same two cases.
+ * So no rule below needs its own reduced-motion branch.
+ *
+ * Sources (checked 17 Dec 2026): header pill after https://mind.io/,
+ * button fill and text roll after https://cuberto.com/, mega panel after
+ * https://www.zuehlke.com/en, marquee CTA, horizon footer and stacked
+ * services after 21st.dev components named in the redesign brief.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Browser surfaces                                                   */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  :root {
+    /* Lets <details> animate to its auto height (progressive). */
+    interpolate-size: allow-keywords;
+    accent-color: var(--color-text-heading-brand);
+    scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 55%, transparent)
+      transparent;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-ref-amber-400) 45%, transparent);
+    color: var(--color-text-primary);
+  }
+
+  /* Lenis smooth scroll (src/components/motion/smooth-scroll.tsx). */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- */
+  /* Buttons: pointer-origin fill and text roll (Cuberto)             */
+  /*                                                                  */
+  /* Structure (button.tsx):                                          */
+  /*   .btn-fx > .btn-fill (aria-hidden, clips the circle)            */
+  /*           > .btn-roll > .btn-roll-a, .btn-roll-b (aria-hidden)   */
+  /* The fill circle grows from where the pointer entered (--fx/--fy, */
+  /* set by pointer-effects.tsx). The two label copies share one grid */
+  /* cell, so a label that wraps to two lines still rolls cleanly.    */
+  /* ---------------------------------------------------------------- */
+  .btn-fx {
+    isolation: isolate;
+    transition:
+      color var(--motion-duration-base) var(--motion-ease-expo),
+      border-color var(--motion-duration-base) var(--motion-ease-expo),
+      scale var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .btn-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .btn-fill::before {
+    content: "";
+    position: absolute;
+    left: var(--fx, 50%);
+    top: var(--fy, 50%);
+    width: 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--btn-fill, transparent);
+    translate: -50% -50%;
+    transition: width var(--motion-duration-reveal) var(--motion-ease-expo);
+  }
+
+  .btn-fx:hover .btn-fill::before,
+  .btn-fx[data-preview="hover"] .btn-fill::before,
+  .btn-fx[data-preview="active"] .btn-fill::before {
+    width: 260%;
+  }
+
+  .btn-roll {
+    display: grid;
+    overflow: clip;
+    overflow-clip-margin: 2px;
+  }
+
+  .btn-roll > * {
+    grid-area: 1 / 1;
+    transition: translate var(--motion-duration-slow) var(--motion-ease-expo);
+  }
+
+  .btn-roll-b {
+    translate: 0 110%;
+  }
+
+  .btn-fx:hover .btn-roll-a,
+  .btn-fx[data-preview="hover"] .btn-roll-a {
+    translate: 0 -110%;
+  }
+
+  .btn-fx:hover .btn-roll-b,
+  .btn-fx[data-preview="hover"] .btn-roll-b {
+    translate: 0 0;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Marquee: two identical tracks, the second aria-hidden.           */
+  /* ---------------------------------------------------------------- */
+  .marquee {
+    display: flex;
+    overflow: clip;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+    animation-play-state: var(--motion-play);
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      translate: -100% 0;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Aurora field (hero background). Light ground, decoration only:   */
+  /* owner choice "Light + aurora", 17 Dec 2026, which departs from    */
+  /* the token rule "aurora never on light grounds". Kept to soft,     */
+  /* low-alpha light so text contrast is unchanged.                    */
+  /* ---------------------------------------------------------------- */
+  .aurora-field {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        120% 70% at 50% 0%,
+        color-mix(in srgb, var(--color-ref-nordic-frost) 90%, transparent),
+        transparent 70%
+      ),
+      var(--color-bg-page);
+  }
+
+  .aurora-field::after {
+    /* Fades the field into the page below. */
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(transparent, var(--color-bg-page));
+  }
+
+  .aurora-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    opacity: 0.55;
+    animation: aurora-drift var(--drift, 26s) ease-in-out infinite alternate;
+    animation-play-state: var(--motion-play);
+    will-change: transform;
+  }
+
+  @keyframes aurora-drift {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(var(--dx, 6%), var(--dy, 4%), 0) scale(1.12) rotate(8deg);
+    }
+    100% {
+      transform: translate3d(calc(var(--dx, 6%) * -0.6), calc(var(--dy, 4%) * 1.4), 0)
+        scale(0.95) rotate(-6deg);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Hero line reveal: each line rises from behind a clip. The text is */
+  /* in the DOM from the first byte; only translate animates.          */
+  /* ---------------------------------------------------------------- */
+  .line-reveal {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    padding-bottom: 0.06em;
+  }
+
+  .line-reveal > span {
+    display: block;
+    animation: line-rise var(--motion-duration-reveal) var(--motion-ease-expo) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+  }
+
+  @keyframes line-rise {
+    from {
+      translate: 0 105%;
+    }
+  }
+
+  .fade-rise {
+    animation: fade-rise var(--motion-duration-reveal) var(--motion-ease-expo) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  @keyframes fade-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-reveal-distance);
+    }
+  }
+
+  /* Gentle float for the hero team card; pauses under reduced motion. */
+  .float-y {
+    animation: float-y 7s ease-in-out infinite;
+    animation-play-state: var(--motion-play);
+  }
+
+  @keyframes float-y {
+    50% {
+      translate: 0 -10px;
+    }
+  }
+
+  /* Pulsing status dot. */
+  .pulse-dot {
+    position: relative;
+  }
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: pulse-ring 2.4s var(--motion-ease-out) infinite;
+    animation-play-state: var(--motion-play);
+  }
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.6;
+      scale: 0.6;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.6;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Header: transparent bar that becomes a floating pill (mind.io).   */
+  /* site-header.tsx sets data-scrolled on <header>.                   */
+  /* ---------------------------------------------------------------- */
+  .header-bar {
+    margin-inline: auto;
+    max-width: calc(var(--layout-container) + 2 * var(--layout-gutter));
+    border: 1px solid transparent;
+    background: transparent;
+    transition:
+      max-width var(--motion-duration-reveal) var(--motion-ease-expo),
+      background-color var(--motion-duration-base) var(--motion-ease-out),
+      border-color var(--motion-duration-base) var(--motion-ease-out),
+      box-shadow var(--motion-duration-base) var(--motion-ease-out),
+      translate var(--motion-duration-reveal) var(--motion-ease-expo);
+  }
+
+  [data-scrolled] .header-bar,
+  .header-root:has([data-mega-open]) .header-bar {
+    background: color-mix(in srgb, var(--color-bg-page) 82%, transparent);
+    border-color: color-mix(in srgb, var(--color-border-input) 22%, transparent);
+    box-shadow: var(--shadow-floating);
+    backdrop-filter: saturate(1.4) blur(16px);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  }
+
+  @media (width >= 64rem) {
+    [data-scrolled] .header-bar {
+      max-width: 66rem;
+      translate: 0 var(--space-8);
+    }
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    [data-scrolled] .header-bar {
+      background: var(--color-bg-page);
+    }
+  }
+
+  /* Mega panel (Zühlke): opens under the bar. */
+  .mega-panel {
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-out),
+      translate var(--motion-duration-slow) var(--motion-ease-expo),
+      visibility 0s linear var(--motion-duration-base);
+  }
+  .mega-panel[data-open] {
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-out),
+      translate var(--motion-duration-slow) var(--motion-ease-expo),
+      visibility 0s;
+  }
+  .mega-panel:not([data-open]) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-8));
+  }
+
+  /* Staggered items inside an opened panel. */
+  .mega-panel[data-open] .mega-item {
+    animation: fade-rise var(--motion-duration-slow) var(--motion-ease-expo) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Media: image zoom inside a clipped frame when the card is hovered */
+  /* (the card itself stays still under the pointer).                  */
+  /* ---------------------------------------------------------------- */
+  .media-zoom img {
+    transition: scale var(--motion-duration-reveal) var(--motion-ease-expo);
+  }
+  .group:hover .media-zoom img,
+  .group:has(.card-link:focus-visible) .media-zoom img {
+    scale: 1.05;
+  }
+
+  /* Round arrow badge that fills on card hover. */
+  .arrow-badge {
+    transition:
+      background-color var(--motion-duration-base) var(--motion-ease-out),
+      color var(--motion-duration-base) var(--motion-ease-out),
+      rotate var(--motion-duration-slow) var(--motion-ease-expo);
+  }
+  .group:hover .arrow-badge {
+    background-color: var(--color-action-primary-bg);
+    border-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-fg);
+    rotate: -45deg;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* FAQ: details height animation (Chromium 131+; elsewhere instant). */
+  /* ---------------------------------------------------------------- */
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--motion-duration-slow) var(--motion-ease-expo),
+      content-visibility var(--motion-duration-slow) allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Services stack: sticky cards (services-stack.tsx sets --stack-p). */
+  /* ---------------------------------------------------------------- */
+  @media (width >= 64rem) {
+    .stack-card {
+      position: sticky;
+      top: calc(var(--site-header-height) + var(--space-32) + var(--stack-i, 0) * var(--space-16));
+    }
+    .stack-card-inner {
+      transform-origin: 50% 0;
+      scale: calc(1 - var(--stack-p, 0) * 0.06);
+      filter: brightness(calc(1 - var(--stack-p, 0) * 0.08));
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Process stepper: line drawing (process-stepper.tsx).               */
+  /* ---------------------------------------------------------------- */
+  .draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset calc(var(--motion-duration-reveal) * 1.6) var(--motion-ease-expo);
+  }
+  [data-active] .draw-path,
+  [data-done] .draw-path {
+    stroke-dashoffset: 0;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Footer horizon: ridges rise as the footer enters (site-footer).    */
+  /* ---------------------------------------------------------------- */
+  .horizon-layer {
+    translate: 0 calc((1 - var(--horizon-p, 1)) * var(--depth, 0) * 1%);
+    transition: translate 80ms linear;
+  }
+}
+
+/* Mobile drawer: slides in from the right (dialog + @starting-style). */
+@layer components {
+  .drawer {
+    transition:
+      translate var(--motion-duration-slow) var(--motion-ease-expo),
+      overlay var(--motion-duration-slow) allow-discrete,
+      display var(--motion-duration-slow) allow-discrete;
+    translate: 100% 0;
+  }
+  .drawer[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .drawer[open] {
+      translate: 100% 0;
+    }
+  }
+  .drawer::backdrop {
+    transition:
+      opacity var(--motion-duration-slow) var(--motion-ease-out),
+      overlay var(--motion-duration-slow) allow-discrete,
+      display var(--motion-duration-slow) allow-discrete;
+    opacity: 0;
+  }
+  .drawer[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Finnish compounds run long: a slightly smaller hero scale keeps the H1 to about four lines. */
+.text-hero:lang(fi) {
+  font-size: clamp(2.25rem, 1.45rem + 2.6vw, 3.75rem);
+  hyphens: auto;
+}
+
+/* Hero team orbit (team-orbit.tsx): rings turn, chips stay upright. */
+@layer components {
+  .orbit-track {
+    animation: orbit-spin var(--orbit-dur, 80s) linear infinite;
+    animation-play-state: var(--motion-play);
+  }
+  .orbit-track-rev {
+    animation-direction: reverse;
+  }
+  .orbit-upright {
+    animation: orbit-spin var(--orbit-dur, 80s) linear infinite reverse;
+    animation-play-state: var(--motion-play);
+  }
+  .orbit-track-rev .orbit-upright {
+    animation-direction: normal;
+  }
+  .orbit:hover .orbit-track,
+  .orbit:hover .orbit-upright {
+    animation-play-state: paused;
+  }
+  .orbit-chip {
+    transition:
+      border-color var(--motion-duration-fast) var(--motion-ease-out),
+      scale var(--motion-duration-base) var(--motion-ease-expo);
+  }
+  .orbit-chip:hover {
+    border-color: color-mix(in srgb, var(--color-ref-navy-900) 45%, transparent);
+    scale: 1.06;
+  }
+  .orbit-sun {
+    filter: blur(14px);
+    animation: orbit-breathe 6s var(--motion-ease-in-out, ease-in-out) infinite alternate;
+    animation-play-state: var(--motion-play);
+  }
+  @keyframes orbit-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes orbit-breathe {
+    from {
+      scale: 0.94;
+      opacity: 0.55;
+    }
+    to {
+      scale: 1.06;
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Page transition (page-transition.tsx): the sun breathes while covered. */
+@layer components {
+  .page-transition[data-state="active"] .page-transition-sun {
+    animation: pt-sun 900ms var(--motion-ease-in-out, ease-in-out) infinite alternate;
+  }
+  @keyframes pt-sun {
+    from {
+      scale: 0.85;
+      opacity: 0.7;
+    }
+    to {
+      scale: 1.1;
+      opacity: 1;
+    }
+  }
+}
