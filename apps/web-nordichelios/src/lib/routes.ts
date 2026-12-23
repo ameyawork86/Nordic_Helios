@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import { locales, type Locale } from "./i18n";
 import { posts } from "./content/insights";
 
 /*
@@ -7,28 +7,29 @@ import { posts } from "./content/insights";
  * slug is open decision D21.
  */
 export const pages = {
-  home: { en: "/", fi: "/fi/" },
-  // Service pages (owner request, 17 Dec 2026; Proposed slugs, FI [FI review]).
-  dedicatedTeams: { en: "/dedicated-teams/", fi: "/fi/omistautuneet-tiimit/" },
-  techConsulting: { en: "/tech-consulting/", fi: "/fi/teknologiakonsultointi/" },
-  howWeWork: { en: "/how-we-work/", fi: "/fi/nain-tyoskentelemme/" },
-  contact: { en: "/contact-us/", fi: "/fi/ota-yhteytta/" },
-  references: { en: "/references/", fi: "/fi/referenssit/" },
-  insights: { en: "/insights/", fi: "/fi/artikkelit/" },
-  privacy: { en: "/privacy/", fi: "/fi/tietosuoja/" },
-  cookies: { en: "/cookies/", fi: "/fi/evasteet/" },
-  terms: { en: "/terms/", fi: "/fi/kayttoehdot/" },
-  accessibility: { en: "/accessibility/", fi: "/fi/saavutettavuus/" },
+  home: { en: "/", fi: "/fi/", sv: "/sv/", nb: "/nb/", da: "/da/" },
+  // Service pages (owner request, 17 Dec 2026; Proposed slugs, Nordic slugs need native review).
+  dedicatedTeams: { en: "/dedicated-teams/", fi: "/fi/omistautuneet-tiimit/", sv: "/sv/dedikerade-team/", nb: "/nb/dedikerte-team/", da: "/da/dedikerede-teams/" },
+  techConsulting: { en: "/tech-consulting/", fi: "/fi/teknologiakonsultointi/", sv: "/sv/teknisk-radgivning/", nb: "/nb/teknisk-radgivning/", da: "/da/teknisk-raadgivning/" },
+  aiServices: { en: "/ai-services/", fi: "/fi/tekoalypalvelut/", sv: "/sv/ai-tjanster/", nb: "/nb/ai-tjenester/", da: "/da/ai-ydelser/" },
+  howWeWork: { en: "/how-we-work/", fi: "/fi/nain-tyoskentelemme/", sv: "/sv/sa-arbetar-vi/", nb: "/nb/slik-jobber-vi/", da: "/da/saadan-arbejder-vi/" },
+  contact: { en: "/contact-us/", fi: "/fi/ota-yhteytta/", sv: "/sv/kontakt/", nb: "/nb/kontakt/", da: "/da/kontakt/" },
+  references: { en: "/references/", fi: "/fi/referenssit/", sv: "/sv/referenser/", nb: "/nb/referanser/", da: "/da/referencer/" },
+  insights: { en: "/insights/", fi: "/fi/artikkelit/", sv: "/sv/artiklar/", nb: "/nb/artikler/", da: "/da/artikler/" },
+  privacy: { en: "/privacy/", fi: "/fi/tietosuoja/", sv: "/sv/integritet/", nb: "/nb/personvern/", da: "/da/privatliv/" },
+  cookies: { en: "/cookies/", fi: "/fi/evasteet/", sv: "/sv/cookies/", nb: "/nb/informasjonskapsler/", da: "/da/cookies/" },
+  terms: { en: "/terms/", fi: "/fi/kayttoehdot/", sv: "/sv/villkor/", nb: "/nb/vilkar/", da: "/da/vilkaar/" },
+  accessibility: { en: "/accessibility/", fi: "/fi/saavutettavuus/", sv: "/sv/tillganglighet/", nb: "/nb/tilgjengelighet/", da: "/da/tilgaengelighed/" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type PageKey = keyof typeof pages;
 
 /** Home page anchors (PRD 5.2). The sections arrive in step 5. */
 export const anchors = {
-  teams: { en: "/#teams", fi: "/fi/#tiimit" },
-  consulting: { en: "/#consulting", fi: "/fi/#konsultointi" },
-  howWeWork: { en: "/#how-we-work", fi: "/fi/#nain-tyoskentelemme" },
-  buildTeam: { en: "/#build-your-team", fi: "/fi/#kokoa-tiimisi" },
+  teams: { en: "/#teams", fi: "/fi/#tiimit", sv: "/sv/#team", nb: "/nb/#team", da: "/da/#teams" },
+  consulting: { en: "/#consulting", fi: "/fi/#konsultointi", sv: "/sv/#radgivning", nb: "/nb/#radgivning", da: "/da/#raadgivning" },
+  howWeWork: { en: "/#how-we-work", fi: "/fi/#nain-tyoskentelemme", sv: "/sv/#sa-arbetar-vi", nb: "/nb/#slik-jobber-vi", da: "/da/#saadan-arbejder-vi" },
+  buildTeam: { en: "/#build-your-team", fi: "/fi/#kokoa-tiimisi", sv: "/sv/#bygg-ditt-team", nb: "/nb/#bygg-teamet-ditt", da: "/da/#byg-dit-team" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 function normalise(path: string): string {
@@ -40,7 +41,7 @@ function normalise(path: string): string {
 export function pageKeyFor(pathname: string): PageKey | undefined {
   const path = normalise(pathname);
   return (Object.keys(pages) as PageKey[]).find(
-    (key) => pages[key].en === path || pages[key].fi === path,
+    (key) => locales.some((l) => pages[key][l] === path),
   );
 }
 
@@ -54,7 +55,7 @@ export function alternateHref(pathname: string, target: Locale): string {
   const key = pageKeyFor(pathname);
   if (key) return pages[key][target];
   const path = normalise(pathname);
-  for (const locale of ["en", "fi"] as const) {
+  for (const locale of locales) {
     if (path.startsWith(pages.insights[locale])) {
       // An article with a version in the target language maps to it.
       const slug = path.slice(pages.insights[locale].length).replace(/\/$/, "");
@@ -72,8 +73,8 @@ export function alternateHref(pathname: string, target: Locale): string {
  * them to the home page.
  */
 export const demoPages = {
-  notFound: { en: "/404-demo/", fi: "/fi/404-demo/" },
-  gone: { en: "/410-demo/", fi: "/fi/410-demo/" },
+  notFound: { en: "/404-demo/", fi: "/fi/404-demo/", sv: "/sv/404-demo/", nb: "/nb/404-demo/", da: "/da/404-demo/" },
+  gone: { en: "/410-demo/", fi: "/fi/410-demo/", sv: "/sv/410-demo/", nb: "/nb/410-demo/", da: "/da/410-demo/" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 const styleguidePath = "/styleguide/";
@@ -84,11 +85,11 @@ export function isKnownPath(pathname: string): boolean {
   if (path === styleguidePath) return true;
   for (const group of [pages, demoPages]) {
     for (const entry of Object.values(group)) {
-      if (entry.en === path || entry.fi === path) return true;
+      if (locales.some((l) => entry[l] === path)) return true;
     }
   }
   return posts.some((p) =>
-    (["en", "fi"] as const).some((l) => `${pages.insights[l]}${p.slug[l]}/` === path),
+    locales.some((l) => `${pages.insights[l]}${p.slug[l]}/` === path),
   );
 }
 
@@ -100,4 +101,9 @@ export function isCurrent(pathname: string, href: string): boolean {
 /** The id of a home page section, from its anchor (for example "tiimit"). */
 export function anchorId(key: keyof typeof anchors, locale: Locale): string {
   return anchors[key][locale].split("#")[1];
+}
+
+/** hreflang alternates for a page: every language version plus x-default (English). */
+export function languageAlternates(key: PageKey): Record<string, string> {
+  return { ...Object.fromEntries(locales.map((l) => [l, pages[key][l]])), "x-default": pages[key].en };
 }

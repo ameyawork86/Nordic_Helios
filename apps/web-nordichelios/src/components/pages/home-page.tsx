@@ -14,8 +14,9 @@ import { homeCopy } from "@/lib/content/home";
 import { postById, postHref, posts } from "@/lib/content/insights";
 import { homeStoryIds, stories } from "@/lib/content/references";
 import { teamBuilderStrings } from "@/lib/content/team-builder";
-import type { Locale } from "@/lib/i18n";
-import { anchorId, anchors, pages } from "@/lib/routes";
+import { FaqSchema } from "@/components/blocks/faq-schema";
+import { prototypeLabel, type Locale, uiLabels } from "@/lib/i18n";
+import { anchorId, anchors, pages, languageAlternates } from "@/lib/routes";
 
 /*
  * Home page (PRD 7.6 order; copy file section 2), EN and FI.
@@ -39,9 +40,9 @@ import { anchorId, anchors, pages } from "@/lib/routes";
 export function homeMetadata(locale: Locale): Metadata {
   const c = homeCopy[locale];
   return {
-    title: { absolute: `${c.metaTitle} (${locale === "fi" ? "prototyyppi" : "prototype"})` },
+    title: { absolute: `${c.metaTitle} (${prototypeLabel[locale]})` },
     description: c.metaDescription,
-    alternates: { languages: { en: pages.home.en, fi: pages.home.fi } },
+    alternates: { canonical: pages.home[locale], languages: languageAlternates("home") },
   };
 }
 
@@ -218,6 +219,11 @@ export function HomePage({ locale }: { locale: Locale }) {
                 {c.aiStrip.title}
               </h3>
               <p className="max-w-[52ch] text-body text-ink-secondary-on-deep">{c.aiStrip.text}</p>
+              <div className="mt-auto pt-16">
+                <Button href={pages.aiServices[locale]} variant="secondary" arrow>
+                  {c.aiLink}
+                </Button>
+              </div>
             </StackCard>
           </StackScroller>
         </Container>
@@ -233,8 +239,8 @@ export function HomePage({ locale }: { locale: Locale }) {
       >
         <Container>
           <ProcessStepper
-            railLabel={locale === "fi" ? "Vaiheet" : "Steps"}
-            stepLabel={locale === "fi" ? "Vaihe" : "Step"}
+            railLabel={uiLabels[locale].steps}
+            stepLabel={uiLabels[locale].step}
             steps={c.howSteps}
             heading={
               <>
@@ -311,7 +317,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               {c.insightsTitle}
             </h2>
             <ArrowLink href={pages.insights[locale]}>
-              {locale === "fi" ? "Kaikki artikkelit" : "All insights"}
+              {uiLabels[locale].allInsights}
             </ArrowLink>
           </div>
           <ul className="mt-48 grid gap-24 sm:grid-cols-2 lg:grid-cols-3">
@@ -376,6 +382,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               </details>
             ))}
           </div>
+          <FaqSchema items={c.faq} />
         </Container>
       </Section>
     </>

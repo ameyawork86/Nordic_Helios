@@ -10,7 +10,7 @@ import { ArrowRightIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { english, frameCopy, languageCopy, type Intent, type NavItem } from "@/lib/copy";
 import { postHref, posts } from "@/lib/content/insights";
 import { homeStoryIds, stories } from "@/lib/content/references";
-import type { Locale } from "@/lib/i18n";
+import { uiLabels, type Locale } from "@/lib/i18n";
 import { anchors, isCurrent, pages } from "@/lib/routes";
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
@@ -392,19 +392,22 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                       {menu.serviceLinks.map((link, i) => (
                         <MegaLink key={link.href} {...link} index={i + 1} onPick={close} />
                       ))}
-                      <li
-                        className="mega-item grid gap-4 rounded-panel p-16"
-                        style={{ "--i": 4 } as React.CSSProperties}
-                      >
-                        <span className="flex flex-wrap items-center gap-8 text-button text-ink">
-                          {menu.aiItem.label}
-                          <span className="rounded-pill border border-input/50 px-8 py-4 text-ui font-medium text-ink-meta">
-                            {menu.aiItem.tag}
+                      <li className="mega-item" style={{ "--i": 4 } as React.CSSProperties}>
+                        <NextLink
+                          href={menu.aiItem.href}
+                          onClick={close}
+                          className="grid gap-4 rounded-panel p-16 transition-colors hover:bg-surface-subtle"
+                        >
+                          <span className="flex flex-wrap items-center gap-8 text-button text-ink">
+                            {menu.aiItem.label}
+                            <span className="rounded-pill border border-input/50 px-8 py-4 text-ui font-medium text-ink-meta">
+                              {menu.aiItem.tag}
+                            </span>
                           </span>
-                        </span>
-                        <span className="text-ui font-regular text-ink-secondary">
-                          {menu.aiItem.text}
-                        </span>
+                          <span className="text-ui font-regular text-ink-secondary">
+                            {menu.aiItem.text}
+                          </span>
+                        </NextLink>
                       </li>
                     </ul>
                     <div className="mega-item" style={{ "--i": 5 } as React.CSSProperties}>
@@ -449,7 +452,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                     current(pages.references[locale]) && "bg-surface-cool text-ink-brand",
                   )}
                 >
-                  {copy.nav[3].label}
+                  {copy.nav[4].label}
                 </NextLink>
               </li>
 
@@ -522,7 +525,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                     current(pages.contact[locale]) && "bg-surface-cool text-ink-brand",
                   )}
                 >
-                  {copy.nav[5].label}
+                  {copy.nav[6].label}
                 </NextLink>
               </li>
             </ul>
@@ -557,7 +560,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 {languageCopy[locale].code}
                 <span className="sr-only">
                   {` ${languageCopy[locale].name}`}
-                  {locale === "fi" ? ", vaihda kieltä" : ", change language"}
+                  {uiLabels[locale].changeLanguage}
                 </span>
                 <ChevronDownIcon className={disclosureIcon} />
               </button>

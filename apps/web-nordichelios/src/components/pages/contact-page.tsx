@@ -4,8 +4,8 @@ import { TeamBuilder } from "@/components/blocks/team-builder";
 import { ArrowLink, Container, Section, TextLink } from "@/components/ui";
 import { PartnerMap } from "@/components/site/partner-map";
 import { english, frameCopy } from "@/lib/copy";
-import type { Locale } from "@/lib/i18n";
-import { pages } from "@/lib/routes";
+import { prototypeLabel, type Locale } from "@/lib/i18n";
+import { pages, languageAlternates } from "@/lib/routes";
 
 /*
  * Contact page (PRD 5.1, 6.4.5, 6.4.6; copy file section 4).
@@ -46,12 +46,12 @@ const copy: Record<
       "Talk to Nordic Helios about a dedicated software team or tech consulting. Send the form or book a call, and we will get back to you.",
     h1: "Contact Nordic Helios",
     answer:
-      "Contact Nordic Helios to talk about a dedicated software team or tech consulting for your company. Send the form or book a call, and we will get back to you. Nordic Helios is part of Helios Group. Until the Nordic office details are confirmed, the details below are the group's [Verify].",
+      "Contact Nordic Helios in Tampere, Finland, to talk about a dedicated software team, AI or tech consulting for your company. Send the form or book a call, and we will get back to you to arrange a call or a meeting in Tampere or online. Nordic Helios is part of the Helios Group.",
     formTitle: "Send us a message",
     formIntro: "Share a few details and we will get back to you to arrange a call or a meeting.",
     message: "How can we help? (optional)",
     detailsTitle: "Contact details",
-    maps: "Open in maps [Demo]",
+    maps: "Open Tampere in maps",
     nextTitle: "What happens next",
     next: [
       { title: "You tell us what you need", text: "Send the form, or book a call." },
@@ -72,12 +72,12 @@ const copy: Record<
     h1: "Ota yhteyttä Nordic Heliosiin",
     // Not in the copy file (it gives the EN direct answer only): draft [FI review].
     answer:
-      "Ota yhteyttä Nordic Heliosiin, kun haluat keskustella omasta ohjelmistotiimistä tai teknologiakonsultoinnista. Lähetä lomake tai varaa puhelu, niin palaamme asiaan. Nordic Helios on osa Helios Groupia. Alla ovat konsernin yhteystiedot, kunnes Nordic-toimiston tiedot on vahvistettu [Verify].",
+      "Ota yhteyttä Nordic Heliosiin Tampereella, kun haluat keskustella omasta ohjelmistotiimistä, tekoälystä tai teknologiakonsultoinnista. Lähetä lomake tai varaa puhelu, niin sovimme tapaamisen Tampereella tai verkossa. Nordic Helios on osa Helios-konsernia.",
     formTitle: "Lähetä viesti",
     formIntro: "Kerro muutama tieto, niin sovimme kanssasi puhelun tai tapaamisen.",
     message: "Miten voimme auttaa? (vapaaehtoinen)",
     detailsTitle: "Yhteystiedot",
-    maps: "Avaa kartalla [Demo]",
+    maps: "Avaa Tampere kartalla",
     // Drafts [FI review].
     nextTitle: "Mitä seuraavaksi tapahtuu",
     next: [
@@ -92,27 +92,81 @@ const copy: Record<
       },
     ],
   },
+  sv: {
+    metaTitle: "Kontakta Nordic Helios | Mjukvaruteam och AI",
+    description: "Berätta för Nordic Helios om ditt behov av ett mjukvaruteam, AI eller teknisk rådgivning. Skicka formuläret eller boka ett samtal.",
+    h1: "Kontakta Nordic Helios",
+    answer:
+      "Kontakta Nordic Helios i Tammerfors, Finland, för att prata om ett dedikerat mjukvaruteam, AI eller teknisk rådgivning för ditt företag. Skicka formuläret eller boka ett samtal, så hör vi av oss för ett samtal eller ett möte i Tammerfors eller online. Nordic Helios är en del av Helios-koncernen.",
+    formTitle: "Skicka ett meddelande",
+    formIntro: "Berätta lite om ditt behov, så hör vi av oss för att boka ett samtal eller ett möte.",
+    message: "Hur kan vi hjälpa till? (valfritt)",
+    detailsTitle: "Kontaktuppgifter",
+    maps: "Öppna Tammerfors på kartan",
+    nextTitle: "Vad händer sedan",
+    next: [
+      { title: "Du berättar vad du behöver", text: "Skicka formuläret eller boka ett samtal." },
+      { title: "Vi hör av oss", text: "Vi bokar ett samtal eller ett möte för att gå igenom det." },
+      { title: "Vi föreslår ett team", text: "Om ett dedikerat team passar föreslår vi roller och ett startdatum." },
+    ],
+  },
+  nb: {
+    metaTitle: "Kontakt Nordic Helios | Programvareteam og AI",
+    description: "Fortell Nordic Helios om behovet ditt for et programvareteam, AI eller teknisk rådgivning. Send skjemaet eller book en samtale.",
+    h1: "Kontakt Nordic Helios",
+    answer:
+      "Kontakt Nordic Helios i Tammerfors i Finland for å snakke om et dedikert programvareteam, AI eller teknisk rådgivning for bedriften din. Send skjemaet eller book en samtale, så tar vi kontakt for en samtale eller et møte i Tammerfors eller på nett. Nordic Helios er en del av Helios-konsernet.",
+    formTitle: "Send oss en melding",
+    formIntro: "Fortell litt om behovet ditt, så tar vi kontakt for å avtale en samtale eller et møte.",
+    message: "Hvordan kan vi hjelpe? (valgfritt)",
+    detailsTitle: "Kontaktinformasjon",
+    maps: "Åpne Tammerfors i kart",
+    nextTitle: "Hva skjer videre",
+    next: [
+      { title: "Du forteller hva du trenger", text: "Send skjemaet eller book en samtale." },
+      { title: "Vi tar kontakt", text: "Vi avtaler en samtale eller et møte for å gå gjennom det." },
+      { title: "Vi foreslår et team", text: "Passer et dedikert team, foreslår vi roller og en startdato." },
+    ],
+  },
+  da: {
+    metaTitle: "Kontakt Nordic Helios | Softwareteams og AI",
+    description: "Fortæl Nordic Helios om dit behov for et softwareteam, AI eller teknisk rådgivning. Send formularen, eller book en samtale.",
+    h1: "Kontakt Nordic Helios",
+    answer:
+      "Kontakt Nordic Helios i Tampere i Finland for at tale om et dedikeret softwareteam, AI eller teknisk rådgivning til din virksomhed. Send formularen, eller book en samtale, så vender vi tilbage og aftaler et opkald eller et møde i Tampere eller online. Nordic Helios er en del af Helios-koncernen.",
+    formTitle: "Send os en besked",
+    formIntro: "Fortæl lidt om dit behov, så vender vi tilbage for at aftale et opkald eller et møde.",
+    message: "Hvordan kan vi hjælpe? (valgfrit)",
+    detailsTitle: "Kontaktoplysninger",
+    maps: "Åbn Tampere på kortet",
+    nextTitle: "Hvad sker der nu",
+    next: [
+      { title: "Du fortæller, hvad du har brug for", text: "Send formularen, eller book en samtale." },
+      { title: "Vi vender tilbage", text: "Vi aftaler et opkald eller et møde for at gennemgå det." },
+      { title: "Vi foreslår et team", text: "Passer et dedikeret team, foreslår vi roller og en startdato." },
+    ],
+  },
 };
 
 /*
- * [Demo] Map link. The Nordic office is unconfirmed (PRD names Tampere,
- * [Verify]), so this is a plain link to a city search. A link loads no
- * third-party content on this page.
+ * Map link to Tampere (group facts sheet, December 2026). The street address
+ * is not published yet, so this is a plain link to a city search. A link
+ * loads no third-party content on this page.
  */
 const MAP_HREF = "https://www.openstreetmap.org/search?query=Tampere";
 
 export function contactMetadata(locale: Locale): Metadata {
   const c = copy[locale];
   return {
-    title: { absolute: `${c.metaTitle} (${locale === "fi" ? "prototyyppi" : "prototype"})` },
+    title: { absolute: `${c.metaTitle} (${prototypeLabel[locale]})` },
     description: c.description,
-    alternates: { languages: { en: pages.contact.en, fi: pages.contact.fi } },
+    alternates: { canonical: pages.contact[locale], languages: languageAlternates("contact") },
   };
 }
 
 export function ContactPage({ locale }: { locale: Locale }) {
   const c = copy[locale];
-  const en = locale === "fi" ? "en" : undefined;
+  const en = locale !== "en" ? "en" : undefined;
   return (
     <>
       <PageHero title={c.h1} intro={c.answer} />

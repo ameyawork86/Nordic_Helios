@@ -12,8 +12,8 @@ import { ExternalIcon } from "@/components/ui/icons";
 import { bodies, headingsOf, type BodyBlock } from "@/lib/content/insights-bodies";
 import { insightsUi, postHref, type PostMeta } from "@/lib/content/insights";
 import { stories } from "@/lib/content/references";
-import type { Locale } from "@/lib/i18n";
-import { anchors, pages } from "@/lib/routes";
+import { prototypeLabel, type Locale, locales, uiLabels } from "@/lib/i18n";
+import { anchors, pages, languageAlternates } from "@/lib/routes";
 
 /*
  * Insights listing (PRD 6.7.2) and article page (6.7.3, wireframe 7.7).
@@ -36,16 +36,19 @@ const cta: Record<Locale, { title: string; text: string; button: string }> = {
     text: "Kerro, mitä rooleja tarvitset ja milloin haluat aloittaa.",
     button: "Kokoa tiimisi",
   },
+  sv: { title: "Redo att bygga ditt team?", text: "Berätta vilka roller du behöver och när du vill starta.", button: "Bygg ditt team" },
+  nb: { title: "Klar til å bygge teamet ditt?", text: "Fortell oss hvilke roller du trenger og når du vil starte.", button: "Bygg teamet ditt" },
+  da: { title: "Klar til at bygge dit team?", text: "Fortæl os, hvilke roller du har brug for, og hvornår du vil starte.", button: "Byg dit team" },
 };
 
-const suffix = (locale: Locale) => (locale === "fi" ? "prototyyppi" : "prototype");
+const suffix = (locale: Locale) => prototypeLabel[locale];
 
 export function insightsMetadata(locale: Locale): Metadata {
   const ui = insightsUi[locale];
   return {
     title: { absolute: `${ui.title} | Nordic Helios (${suffix(locale)})` },
     description: ui.intro,
-    alternates: { languages: { en: pages.insights.en, fi: pages.insights.fi } },
+    alternates: { canonical: pages.insights[locale], languages: languageAlternates("insights") },
   };
 }
 
@@ -83,7 +86,7 @@ export function articleMetadata(post: PostMeta, locale: Locale): Metadata {
   return {
     title: { absolute: `${post.title[locale]} | Nordic Helios (${suffix(locale)})` },
     description: post.standfirst[locale],
-    alternates: { languages: { en: postHref(post, "en"), fi: postHref(post, "fi") } },
+    alternates: { canonical: postHref(post, locale), languages: { ...Object.fromEntries(locales.map((l) => [l, postHref(post, l)])), "x-default": postHref(post, "en") } },
   };
 }
 
@@ -134,7 +137,7 @@ export function ArticlePage({ post, locale }: { post: PostMeta; locale: Locale }
   const body = bodies[post.id];
   const toc = headingsOf(body);
   const story = post.relatedStory ? stories.find((s) => s.id === post.relatedStory) : undefined;
-  const bodyLang = locale === "fi" ? "en" : undefined;
+  const bodyLang = locale !== "en" ? "en" : undefined;
 
   const tocList = (
     <ol className="grid gap-4">
@@ -243,9 +246,9 @@ export function ArticlePage({ post, locale }: { post: PostMeta; locale: Locale }
                   </details>
                 )}
 
-                {locale === "fi" && (
+                {locale !== "en" && (
                   <p className="mt-32 rounded-control border border-dashed border-input p-16 text-ui text-ink">
-                    {ui.fiNote} [FI review]
+                    {ui.fiNote} {uiLabels[locale].review}
                   </p>
                 )}
 
@@ -270,7 +273,7 @@ export function ArticlePage({ post, locale }: { post: PostMeta; locale: Locale }
                         <span className="sr-only"> {ui.opensSite}</span>
                       </a>
                       <span className="text-ink-secondary">
-                        , {ui.sourcePublisher}, {post.source.date}
+                      , {ui.sourcePublisher}, {post.source.date}
                       </span>
                     </li>
                   </ol>

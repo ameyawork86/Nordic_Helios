@@ -8,9 +8,13 @@ import type { Locale } from "@/lib/i18n";
  * Finnish strings are drafts [FI review].
  */
 
+import { storyText } from "./nordic-langs";
+
 type L = Record<Locale, string>;
+type L2 = Record<"en" | "fi", string>;
 
 export type StoryOutcome = { kind: "metric"; figure: string; label: L } | { kind: "text"; text: L };
+type StoryOutcomeBase = { kind: "metric"; figure: string; label: L2 } | { kind: "text"; text: L2 };
 
 export type Story = {
   id: 1 | 2 | 3 | 4 | 5;
@@ -34,7 +38,16 @@ export type Story = {
 /** Prototype links go to the heliossolutions.co home page (PRD 2.4 rule 5, C.6.2). */
 export const storyHref = "https://www.heliossolutions.co/";
 
-export const stories: Story[] = [
+type StoryBase = Omit<Story, "industry" | "client" | "title" | "challenge" | "outcome"> & {
+  industry: L2;
+  client: L2;
+  title: L2;
+  challenge: L2;
+  outcome: StoryOutcomeBase;
+};
+
+/** Swedish, Norwegian and Danish text is merged in from nordic-langs.ts. */
+const baseStories: StoryBase[] = [
   {
     id: 1,
     image: "/images/doctorphone.jpg",
@@ -162,6 +175,22 @@ export const stories: Story[] = [
   },
 ];
 
+export const stories: Story[] = baseStories.map((st) => {
+  const t = storyText[st.id];
+  const add = (base: L2, k: "industry" | "client" | "title" | "challenge" | "outcome"): L => ({ ...base, sv: t.sv[k], nb: t.nb[k], da: t.da[k] });
+  return {
+    ...st,
+    industry: add(st.industry, "industry"),
+    client: add(st.client, "client"),
+    title: add(st.title, "title"),
+    challenge: add(st.challenge, "challenge"),
+    outcome:
+      st.outcome.kind === "metric"
+        ? { kind: "metric", figure: st.outcome.figure, label: add(st.outcome.label, "outcome") }
+        : { kind: "text", text: add(st.outcome.text, "outcome") },
+  };
+});
+
 /** Home shows stories 1, 2 and 4 by default (PRD 6.3.5) [Verify with owner]. */
 export const homeStoryIds: Story["id"][] = [1, 2, 4];
 
@@ -194,5 +223,32 @@ export const referenceUi: Record<
     linkLabel: "Lue koko tarina sivustolla heliossolutions.co (englanniksi)",
     linkHidden: "(avaa sivuston heliossolutions.co)",
     relatedArticle: "Aiheeseen liittyvä artikkeli:",
+  },
+  sv: {
+    outcome: "Resultat",
+    techLabel: "Teknik",
+    disclosure: "Kundens namn är inte offentligt",
+    attribution: "Levererat av Helios",
+    linkLabel: "Läs hela berättelsen på heliossolutions.co (på engelska)",
+    linkHidden: "(öppnar heliossolutions.co)",
+    relatedArticle: "Relaterad artikel:",
+  },
+  nb: {
+    outcome: "Resultat",
+    techLabel: "Teknologi",
+    disclosure: "Kundens navn er ikke offentlig",
+    attribution: "Levert av Helios",
+    linkLabel: "Les hele historien på heliossolutions.co (på engelsk)",
+    linkHidden: "(åpner heliossolutions.co)",
+    relatedArticle: "Relatert artikkel:",
+  },
+  da: {
+    outcome: "Resultat",
+    techLabel: "Teknologi",
+    disclosure: "Kundens navn er ikke offentligt",
+    attribution: "Leveret af Helios",
+    linkLabel: "Læs hele historien på heliossolutions.co (på engelsk)",
+    linkHidden: "(åbner heliossolutions.co)",
+    relatedArticle: "Relateret artikel:",
   },
 };

@@ -5,8 +5,8 @@ import { ReferenceCard } from "@/components/blocks/reference-card";
 import { Container, Section } from "@/components/ui";
 import { postById, postHref } from "@/lib/content/insights";
 import { stories } from "@/lib/content/references";
-import type { Locale } from "@/lib/i18n";
-import { anchors, pages } from "@/lib/routes";
+import { prototypeLabel, type Locale } from "@/lib/i18n";
+import { anchors, pages, languageAlternates } from "@/lib/routes";
 
 /*
  * Reference list page (PRD 6.3.2, wireframe 7.3). H1, a two-sentence
@@ -57,14 +57,44 @@ const copy: Record<
     // Draft [FI review].
     industriesTitle: "Toimialat näissä tarinoissa",
   },
+  sv: {
+    metaTitle: "Referenser | Nordic Helios",
+    description: "Arbete levererat av Helios-team för företag inom vård, tillverkning, data och logistik. Hela berättelserna finns på heliossolutions.co.",
+    h1: "Referenser",
+    intro: "Varje berättelse finns i sin helhet på heliossolutions.co. Här ser du en kort sammanfattning från Nordic Helios, och kunder namnges inte utan godkännande.",
+    ctaTitle: "Redo att bygga ditt team?",
+    ctaText: "Berätta vilka roller du behöver och när du vill starta.",
+    cta: "Bygg ditt team",
+    industriesTitle: "Branscher i berättelserna",
+  },
+  nb: {
+    metaTitle: "Referanser | Nordic Helios",
+    description: "Arbeid levert av Helios-team for bedrifter innen helse, industri, data og logistikk. Hele historiene finnes på heliossolutions.co.",
+    h1: "Referanser",
+    intro: "Hver historie finnes i sin helhet på heliossolutions.co. Her ser du et kort sammendrag fra Nordic Helios, og kunder navngis ikke uten samtykke.",
+    ctaTitle: "Klar til å bygge teamet ditt?",
+    ctaText: "Fortell oss hvilke roller du trenger og når du vil starte.",
+    cta: "Bygg teamet ditt",
+    industriesTitle: "Bransjer i historiene",
+  },
+  da: {
+    metaTitle: "Referencer | Nordic Helios",
+    description: "Arbejde leveret af Helios-teams til virksomheder inden for sundhed, produktion, data og logistik. De fulde historier findes på heliossolutions.co.",
+    h1: "Referencer",
+    intro: "Hver historie fortælles i sin helhed på heliossolutions.co. Her ser du et kort resumé fra Nordic Helios, og kunder nævnes ikke uden samtykke.",
+    ctaTitle: "Klar til at bygge dit team?",
+    ctaText: "Fortæl os, hvilke roller du har brug for, og hvornår du vil starte.",
+    cta: "Byg dit team",
+    industriesTitle: "Brancher i historierne",
+  },
 };
 
 export function referencesMetadata(locale: Locale): Metadata {
   const c = copy[locale];
   return {
-    title: { absolute: `${c.metaTitle} (${locale === "fi" ? "prototyyppi" : "prototype"})` },
+    title: { absolute: `${c.metaTitle} (${prototypeLabel[locale]})` },
     description: c.description,
-    alternates: { languages: { en: pages.references.en, fi: pages.references.fi } },
+    alternates: { canonical: pages.references[locale], languages: languageAlternates("references") },
   };
 }
 

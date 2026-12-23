@@ -43,6 +43,27 @@ const ui: Record<
     empty: "Tästä aiheesta ei ole vielä artikkeleita.",
     reset: "Näytä kaikki aiheet",
   },
+  sv: {
+    filterLabel: "Filtrera efter ämne",
+    all: "Alla ämnen",
+    count: (n) => (n === 1 ? "1 artikel" : `${n} artiklar`),
+    empty: "Inga artiklar om det här ämnet ännu.",
+    reset: "Visa alla ämnen",
+  },
+  nb: {
+    filterLabel: "Filtrer etter tema",
+    all: "Alle temaer",
+    count: (n) => (n === 1 ? "1 artikkel" : `${n} artikler`),
+    empty: "Ingen artikler om dette temaet ennå.",
+    reset: "Vis alle temaer",
+  },
+  da: {
+    filterLabel: "Filtrer efter emne",
+    all: "Alle emner",
+    count: (n) => (n === 1 ? "1 artikel" : `${n} artikler`),
+    empty: "Ingen artikler om dette emne endnu.",
+    reset: "Vis alle emner",
+  },
 };
 
 export function InsightsBrowser({ locale }: { locale: Locale }) {

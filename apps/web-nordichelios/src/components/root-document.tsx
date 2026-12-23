@@ -12,16 +12,27 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { PointerEffects } from "@/components/motion/pointer-effects";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
+/** Canonical origin for absolute URLs (canonical, hreflang, Open Graph, sitemap). */
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nordichelios.com";
+
 /**
- * Prototype pages are never indexable (PRD 2.4, rule 7). The same rule is
- * also enforced by the X-Robots-Tag header (next.config.ts) and robots.txt.
+ * Indexing switch. The prototype stays noindex (PRD 2.4, rule 7) until launch
+ * approval: only SITE_INDEXABLE=true at build time lets search engines in. The
+ * same switch drives the X-Robots-Tag header (next.config.ts) and robots.txt.
  */
+export const indexable = process.env.SITE_INDEXABLE === "true";
+
 export const noindexMetadata: Metadata = {
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: { index: false, follow: false },
-  },
+  metadataBase: new URL(siteUrl),
+  ...(indexable
+    ? {}
+    : {
+        robots: {
+          index: false,
+          follow: false,
+          googleBot: { index: false, follow: false },
+        },
+      }),
 };
 
 /**

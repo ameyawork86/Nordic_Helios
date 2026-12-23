@@ -11,8 +11,10 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { frameCopy } from "@/lib/copy";
 import { homeCopy } from "@/lib/content/home";
 import { teamBuilderStrings } from "@/lib/content/team-builder";
-import type { Locale } from "@/lib/i18n";
-import { anchors, pages } from "@/lib/routes";
+import { aiCopy } from "@/lib/content/ai-services";
+import { FaqSchema } from "@/components/blocks/faq-schema";
+import { prototypeLabel, type Locale, uiLabels } from "@/lib/i18n";
+import { anchors, pages, languageAlternates } from "@/lib/routes";
 
 /*
  * Service pages (owner request, 17 Dec 2026; Proposed). The Services menu
@@ -27,7 +29,7 @@ import { anchors, pages } from "@/lib/routes";
  * own sections, questions, the other services, then a CTA band.
  */
 
-export type ServiceKey = "dedicatedTeams" | "techConsulting" | "howWeWork";
+export type ServiceKey = "dedicatedTeams" | "techConsulting" | "howWeWork" | "aiServices";
 
 const ui: Record<
   Locale,
@@ -48,7 +50,7 @@ const ui: Record<
     otherServices: "Other services",
     stepsTitle: "From first call to a working team",
     readHow: "How the hybrid model works",
-    afterLaunch: "After launch",
+    afterLaunch: "New",
   },
   fi: {
     home: "Etusivu",
@@ -57,7 +59,34 @@ const ui: Record<
     otherServices: "Muut palvelut",
     stepsTitle: "Ensimmäisestä puhelusta toimivaan tiimiin",
     readHow: "Näin hybridimalli toimii",
-    afterLaunch: "Tulossa",
+    afterLaunch: "Uusi",
+  },
+  sv: {
+    home: "Start",
+    breadcrumb: "Brödsmulor",
+    services: "Tjänster",
+    otherServices: "Andra tjänster",
+    stepsTitle: "Från första samtalet till ett team som levererar",
+    readHow: "Så fungerar hybridmodellen",
+    afterLaunch: "Ny",
+  },
+  nb: {
+    home: "Forside",
+    breadcrumb: "Brødsmuler",
+    services: "Tjenester",
+    otherServices: "Andre tjenester",
+    stepsTitle: "Fra første samtale til et team som leverer",
+    readHow: "Slik fungerer hybridmodellen",
+    afterLaunch: "Ny",
+  },
+  da: {
+    home: "Forside",
+    breadcrumb: "Brødkrumme",
+    services: "Ydelser",
+    otherServices: "Andre ydelser",
+    stepsTitle: "Fra første samtale til et team, der leverer",
+    readHow: "Sådan fungerer hybridmodellen",
+    afterLaunch: "Ny",
   },
 };
 
@@ -65,6 +94,7 @@ const images: Record<ServiceKey, string> = {
   dedicatedTeams: "/images/teamlaptops.jpg",
   techConsulting: "/images/workshop.jpg",
   howWeWork: "/images/teampairing.jpg",
+  aiServices: "/images/dashlaptop.jpg",
 };
 
 const order: ServiceKey[] = ["dedicatedTeams", "techConsulting", "howWeWork"];
@@ -77,21 +107,24 @@ function head(key: ServiceKey, locale: Locale) {
   const c = homeCopy[locale];
   if (key === "dedicatedTeams") return { title: c.teamCard.title, intro: c.teamCard.text };
   if (key === "techConsulting") return { title: c.consultingTitle, intro: c.consultingCard.text };
+  if (key === "aiServices") return { title: aiCopy[locale].title, intro: aiCopy[locale].intro };
   return { title: c.howTitle, intro: c.howIntro };
 }
 
 /** The menu entry for a service: label and one-line text. */
 function menuEntry(key: ServiceKey, locale: Locale) {
-  return frameCopy[locale].megaMenu.serviceLinks[order.indexOf(key)];
+  const menu = frameCopy[locale].megaMenu;
+  return key === "aiServices" ? menu.aiItem : menu.serviceLinks[order.indexOf(key)];
 }
 
 export function serviceMetadata(key: ServiceKey, locale: Locale): Metadata {
   const { intro } = head(key, locale);
   const label = menuEntry(key, locale).label;
+  const ai = key === "aiServices" ? aiCopy[locale] : undefined;
   return {
-    title: { absolute: `${label} | Nordic Helios (${locale === "fi" ? "prototyyppi" : "prototype"})` },
-    description: intro,
-    alternates: { languages: { en: pages[key].en, fi: pages[key].fi } },
+    title: { absolute: ai ? `${ai.metaTitle} (${prototypeLabel[locale]})` : `${label} | Nordic Helios (${prototypeLabel[locale]})` },
+    description: ai ? ai.metaDescription : intro,
+    alternates: { canonical: pages[key][locale], languages: languageAlternates(key) },
   };
 }
 
@@ -211,6 +244,7 @@ function Faq({ id, items, locale }: { id: string; items: { q: string; a: string 
               <p className="max-w-measure px-24 pb-24 text-body text-ink-secondary">{item.a}</p>
             </details>
           ))}
+          <FaqSchema items={items} />
         </div>
       </Container>
     </Section>
@@ -283,18 +317,24 @@ function OtherServices({ current, locale }: { current: ServiceKey; locale: Local
               </li>
             );
           })}
-          <li data-reveal="">
-            <div
-              data-surface="dark"
-              className="grid h-full content-start gap-12 rounded-feature bg-surface-deep p-24 text-ink-on-deep"
-            >
-              <p className="w-fit rounded-pill border border-ink-secondary-on-deep/50 px-12 py-4 text-ui font-medium text-ink-secondary-on-deep">
-                {t.afterLaunch}
-              </p>
-              <p className="text-h3 text-ink-on-deep">{menu.aiItem.label}</p>
-              <p className="text-body text-ink-secondary-on-deep">{menu.aiItem.text}</p>
-            </div>
-          </li>
+          {current !== "aiServices" && (
+            <li data-reveal="">
+              <NextLink
+                href={menu.aiItem.href}
+                data-surface="dark"
+                className="group grid h-full content-start gap-12 rounded-feature bg-surface-deep p-24 text-ink-on-deep transition-shadow duration-(--motion-duration-base) hover:shadow-float"
+              >
+                <span className="w-fit rounded-pill border border-ink-secondary-on-deep/50 px-12 py-4 text-ui font-medium text-ink-secondary-on-deep">
+                  {t.afterLaunch}
+                </span>
+                <span className="flex items-center justify-between gap-16 text-h3 text-ink-on-deep">
+                  {menu.aiItem.label}
+                  <ArrowRightIcon className="size-16 shrink-0 transition-transform duration-(--motion-duration-base) ease-(--motion-ease-expo) group-hover:translate-x-4" />
+                </span>
+                <span className="text-body text-ink-secondary-on-deep">{menu.aiItem.text}</span>
+              </NextLink>
+            </li>
+          )}
         </ul>
       </Container>
     </Section>
@@ -371,7 +411,7 @@ export function DedicatedTeamsPage({ locale }: { locale: Locale }) {
         </Container>
       </Section>
 
-      <Faq id="teams-faq-title" items={c.faq.slice(0, 3)} locale={locale} />
+      <Faq id="teams-faq-title" items={[c.faq[1], c.faq[4], c.faq[2]]} locale={locale} />
     </ServiceShell>
   );
 }
@@ -431,7 +471,7 @@ export function TechConsultingPage({ locale }: { locale: Locale }) {
         </Container>
       </Section>
 
-      <Faq id="consulting-faq-title" items={c.faq.slice(3, 4)} locale={locale} />
+      <Faq id="consulting-faq-title" items={[c.faq[7]]} locale={locale} />
     </ServiceShell>
   );
 }
@@ -444,8 +484,8 @@ export function HowWeWorkPage({ locale }: { locale: Locale }) {
       <Section ground="frost" aria-labelledby="how-steps-title" spacing="none" className={sectionSpace}>
         <Container>
           <ProcessStepper
-            railLabel={locale === "fi" ? "Vaiheet" : "Steps"}
-            stepLabel={locale === "fi" ? "Vaihe" : "Step"}
+            railLabel={uiLabels[locale].steps}
+            stepLabel={uiLabels[locale].step}
             steps={c.howSteps}
             heading={
               <h2 id="how-steps-title" className={sectionTitle}>
@@ -459,7 +499,74 @@ export function HowWeWorkPage({ locale }: { locale: Locale }) {
         </Container>
       </Section>
 
-      <Faq id="how-faq-title" items={c.faq.slice(0, 2)} locale={locale} />
+      <Faq id="how-faq-title" items={[c.faq[6], c.faq[1], c.faq[2]]} locale={locale} />
+    </ServiceShell>
+  );
+}
+
+export function AiServicesPage({ locale }: { locale: Locale }) {
+  const a = aiCopy[locale];
+  return (
+    <ServiceShell pageKey="aiServices" locale={locale}>
+      <Section aria-labelledby="ai-answer-title" spacing="none" className="pb-64">
+        <Container>
+          <div data-reveal="" className="grid gap-16 rounded-feature bg-surface-cool p-32 lg:p-48">
+            <h2 id="ai-answer-title" className="text-h3 text-ink-brand">
+              {a.answerTitle}
+            </h2>
+            <p className="max-w-measure text-body text-ink-secondary">{a.answer}</p>
+          </div>
+        </Container>
+      </Section>
+
+      <Section aria-labelledby="ai-services-title" spacing="none" className={sectionSpace}>
+        <Container>
+          <h2 id="ai-services-title" className={sectionTitle}>
+            {a.servicesTitle}
+          </h2>
+          <ul className="mt-48 grid gap-24 md:grid-cols-2 lg:grid-cols-3">
+            {a.items.map((item, i) => (
+              <li
+                key={item.title}
+                data-reveal=""
+                className="grid content-start gap-12 rounded-feature border border-input/15 bg-surface p-24 lg:p-32"
+              >
+                <span aria-hidden="true" className="text-ui tabular-nums text-ink-meta">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-h3 text-ink-brand">{item.title}</h3>
+                <p className="text-body text-ink-secondary">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-48 flex flex-wrap gap-12">
+            <Button href={pages.contact[locale]} arrow>
+              {a.cta}
+            </Button>
+          </div>
+        </Container>
+      </Section>
+
+      <Section ground="frost" aria-labelledby="ai-steps-title" spacing="none" className={sectionSpace}>
+        <Container>
+          <h2 id="ai-steps-title" className={sectionTitle}>
+            {a.stepsTitle}
+          </h2>
+          <ol className="mt-48 grid gap-24 md:grid-cols-2 lg:grid-cols-4">
+            {a.steps.map((step, i) => (
+              <li key={step.title} data-reveal="" className="grid content-start gap-8">
+                <span aria-hidden="true" className="text-ui tabular-nums text-ink-meta">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-h3 text-ink-brand">{step.title}</h3>
+                <p className="text-body text-ink-secondary">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </Section>
+
+      <Faq id="ai-faq-title" items={a.faq} locale={locale} />
     </ServiceShell>
   );
 }

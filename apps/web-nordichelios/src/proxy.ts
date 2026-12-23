@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { demoPages, isKnownPath } from "@/lib/routes";
+import { localeOf } from "@/lib/i18n";
 
 /*
  * 404 handling (PRD 5.3, 6.6.3; AC-L4).
@@ -21,8 +22,7 @@ import { demoPages, isKnownPath } from "@/lib/routes";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isKnownPath(pathname)) return NextResponse.next();
-  const fi = pathname === "/fi" || pathname.startsWith("/fi/");
-  const target = new URL(fi ? demoPages.notFound.fi : demoPages.notFound.en, request.url);
+  const target = new URL(demoPages.notFound[localeOf(pathname)], request.url);
   if (request.headers.has("rsc")) return NextResponse.rewrite(target);
   const page = await fetch(target);
   const headers = new Headers(page.headers);

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/blocks/breadcrumbs";
 import { PageHero } from "@/components/blocks/hero";
 import { Container, Section, TextLink } from "@/components/ui";
-import type { Locale } from "@/lib/i18n";
-import { pages } from "@/lib/routes";
+import { prototypeLabel, type Locale } from "@/lib/i18n";
+import { pages, languageAlternates } from "@/lib/routes";
 
 /*
  * Legal pages: privacy, cookies, terms (PRD 5.1). In the prototype each
@@ -21,9 +21,9 @@ export type LegalKind = "privacy" | "cookies" | "terms";
 type Block = { h2: string; text: string };
 
 const titles: Record<LegalKind, Record<Locale, string>> = {
-  privacy: { en: "Privacy policy", fi: "Tietosuojaseloste" },
-  cookies: { en: "Cookie policy", fi: "Evästekäytäntö" },
-  terms: { en: "Terms of use", fi: "Käyttöehdot" },
+  privacy: { en: "Privacy policy", fi: "Tietosuojaseloste", sv: "Integritetspolicy", nb: "Personvernerklæring", da: "Privatlivspolitik" },
+  cookies: { en: "Cookie policy", fi: "Evästekäytäntö", sv: "Cookiepolicy", nb: "Retningslinjer for informasjonskapsler", da: "Cookiepolitik" },
+  terms: { en: "Terms of use", fi: "Käyttöehdot", sv: "Användarvillkor", nb: "Bruksvilkår", da: "Brugsvilkår" },
 };
 
 const ui: Record<Locale, { home: string; breadcrumb: string; updated: string; note: string }> = {
@@ -38,6 +38,24 @@ const ui: Record<Locale, { home: string; breadcrumb: string; updated: string; no
     breadcrumb: "Murupolku",
     updated: "Last updated: [Demo]",
     note: "Demo text in English. The Finnish text needs legal and native review.",
+  },
+  sv: {
+    home: "Start",
+    breadcrumb: "Brödsmulor",
+    updated: "Last updated: [Demo]",
+    note: "Demo text in English. The Swedish text needs legal and native review.",
+  },
+  nb: {
+    home: "Forside",
+    breadcrumb: "Brødsmuler",
+    updated: "Last updated: [Demo]",
+    note: "Demo text in English. The Norwegian text needs legal and native review.",
+  },
+  da: {
+    home: "Forside",
+    breadcrumb: "Brødkrumme",
+    updated: "Last updated: [Demo]",
+    note: "Demo text in English. The Danish text needs legal and native review.",
   },
 };
 
@@ -101,15 +119,15 @@ const body: Record<LegalKind, Block[]> = {
 export function legalMetadata(kind: LegalKind, locale: Locale): Metadata {
   return {
     title: {
-      absolute: `${titles[kind][locale]} | Nordic Helios (${locale === "fi" ? "prototyyppi" : "prototype"})`,
+      absolute: `${titles[kind][locale]} | Nordic Helios (${prototypeLabel[locale]})`,
     },
-    alternates: { languages: { en: pages[kind].en, fi: pages[kind].fi } },
+    alternates: { canonical: pages[kind][locale], languages: languageAlternates(kind) },
   };
 }
 
 export function LegalPage({ kind, locale }: { kind: LegalKind; locale: Locale }) {
   const t = ui[locale];
-  const en = locale === "fi" ? "en" : undefined;
+  const en = locale !== "en" ? "en" : undefined;
   return (
     <>
       <PageHero

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { AuroraField } from "@/components/blocks/hero";
 import { ArrowLink, Container } from "@/components/ui";
-import type { Locale } from "@/lib/i18n";
+import { prototypeLabel, type Locale } from "@/lib/i18n";
 import { pages } from "@/lib/routes";
 
 /*
@@ -54,12 +54,36 @@ const copy: Record<
     references: "Referenssit",
     contact: "Yhteystiedot",
   },
+  sv: {
+    "404": { h1: "Sidan finns inte", text: "Adressen kan vara felstavad, eller så har sidan flyttats. De här sidorna kan hjälpa." },
+    "410": { h1: "Sidan har tagits bort", text: "Vi har tagit bort sidan med avsikt. De här sidorna kan hjälpa." },
+    links: "Användbara sidor",
+    home: "Start",
+    references: "Referenser",
+    contact: "Kontakt",
+  },
+  nb: {
+    "404": { h1: "Denne siden finnes ikke", text: "Adressen kan være feilskrevet, eller siden kan være flyttet. Disse sidene kan hjelpe." },
+    "410": { h1: "Denne siden er fjernet", text: "Vi har fjernet denne siden med vilje. Disse sidene kan hjelpe." },
+    links: "Nyttige sider",
+    home: "Forside",
+    references: "Referanser",
+    contact: "Kontakt",
+  },
+  da: {
+    "404": { h1: "Siden findes ikke", text: "Adressen kan være stavet forkert, eller siden kan være flyttet. Disse sider kan hjælpe." },
+    "410": { h1: "Siden er fjernet", text: "Vi har fjernet siden med vilje. Disse sider kan hjælpe." },
+    links: "Nyttige sider",
+    home: "Forside",
+    references: "Referencer",
+    contact: "Kontakt",
+  },
 };
 
 export function errorMetadata(kind: ErrorKind, locale: Locale): Metadata {
   return {
     title: {
-      absolute: `${copy[locale][kind].h1} | Nordic Helios (${locale === "fi" ? "prototyyppi" : "prototype"})`,
+      absolute: `${copy[locale][kind].h1} | Nordic Helios (${prototypeLabel[locale]})`,
     },
   };
 }

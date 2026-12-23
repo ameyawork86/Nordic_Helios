@@ -14,8 +14,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Prototype: every response is noindex (PRD 2.4, rule 7).
+  // Prototype: every response is noindex (PRD 2.4, rule 7) until SITE_INDEXABLE=true at launch.
   async headers() {
+    if (process.env.SITE_INDEXABLE === "true") return [];
     return [
       {
         source: "/:path*",

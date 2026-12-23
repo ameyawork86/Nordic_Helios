@@ -45,7 +45,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const copy = frameCopy[locale];
   const cta = copy.footerCta;
   // Strings outside the PRD 8.5 tables stay English on Finnish pages.
-  const en = locale === "fi" ? "en" : undefined;
+  const en = locale !== "en" ? "en" : undefined;
   const track = (hidden: boolean) => (
     <div className="marquee-track" aria-hidden={hidden || undefined}>
       {Array.from({ length: 4 }, (_, i) => (

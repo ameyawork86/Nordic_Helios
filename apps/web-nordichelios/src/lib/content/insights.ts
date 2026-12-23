@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import { pages } from "@/lib/routes";
+import { insightsUiNordic, postText } from "./nordic-langs";
 
 /*
  * [Demo] Insights posts (PRD 6.7.1): three Nordic adaptations of live
@@ -27,8 +28,18 @@ export type PostMeta = {
   relatedStory?: 1 | 4;
 };
 
-/** Newest first. */
-export const posts: PostMeta[] = [
+type L2 = Record<"en" | "fi", string>;
+type PostBase = Omit<PostMeta, "slug" | "topic" | "title" | "standfirst" | "readingTime" | "takeaways"> & {
+  slug: L2;
+  topic: L2;
+  title: L2;
+  standfirst: L2;
+  readingTime: L2;
+  takeaways: Record<"en" | "fi", string[]>;
+};
+
+/** Newest first. Swedish, Norwegian and Danish text is merged in from nordic-langs.ts. */
+const basePosts: PostBase[] = [
   {
     id: "privacy-first-ai",
     image: "/images/serverrack.jpg",
@@ -144,6 +155,24 @@ export const posts: PostMeta[] = [
   },
 ];
 
+export const posts: PostMeta[] = basePosts.map((p) => {
+  const t = postText[p.id];
+  const pick = <K extends "slug" | "topic" | "title" | "standfirst" | "readingTime" | "takeaways">(k: K) => ({
+    sv: t.sv[k],
+    nb: t.nb[k],
+    da: t.da[k],
+  });
+  return {
+    ...p,
+    slug: { ...p.slug, ...pick("slug") },
+    topic: { ...p.topic, ...pick("topic") },
+    title: { ...p.title, ...pick("title") },
+    standfirst: { ...p.standfirst, ...pick("standfirst") },
+    readingTime: { ...p.readingTime, ...pick("readingTime") },
+    takeaways: { ...p.takeaways, ...pick("takeaways") },
+  };
+});
+
 export function postHref(post: PostMeta, locale: Locale): string {
   return `${pages.insights[locale]}${post.slug[locale]}/`;
 }
@@ -224,4 +253,5 @@ export const insightsUi: Record<
     breadcrumb: "Murupolku",
     home: "Etusivu",
   },
+  ...insightsUiNordic,
 };
