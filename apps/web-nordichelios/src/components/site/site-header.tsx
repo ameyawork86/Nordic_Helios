@@ -29,6 +29,8 @@ import { Logo } from "./logo";
  *   Click or Enter toggles; a mouse also opens it on hover with a short
  *   delay. Escape closes and returns focus to the button. Focus or a click
  *   outside closes it. References and Contact are plain links.
+ * - Home (22 Dec 2026): over the dark hero banner the bar is light on
+ *   dark (data-over="dark", white logo) until the first scroll.
  * - Language and "Build your team" disclosures and the mobile drawer keep
  *   their step 5 behaviour.
  */
@@ -185,6 +187,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const languageOpen = disclosure === "language";
   const teamOpen = disclosure === "team";
   const megaOpen = disclosure === "services" || disclosure === "insights";
+  /* Home opens on the dark hero banner: until the first scroll (or while a
+     mega panel gives the bar its light ground) the bar is light-on-dark. */
+  const overDark = isCurrent(pathname, pages.home[locale]) && !scrolled && !megaOpen;
 
   /* Scroll state for the floating pill. */
   useEffect(() => {
@@ -350,7 +355,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
   return (
     <header
-      data-ground="paper"
+      data-ground={overDark ? "navy" : "paper"}
+      data-over={overDark ? "dark" : undefined}
       data-scrolled={scrolled ? "" : undefined}
       className="header-root sticky top-0 z-20 px-[calc(var(--layout-gutter)/2)]"
     >
@@ -359,7 +365,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           data-mega-open={megaOpen ? "" : undefined}
           className="header-bar relative flex h-[calc(var(--site-header-height)-var(--space-12))] w-full items-center justify-between gap-8 rounded-pill pr-8 pl-16 xl:grid xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-12 xl:pr-8 xl:pl-24"
         >
-          <Logo locale={locale} />
+          <Logo locale={locale} tone={overDark ? "dark" : "light"} />
 
           <nav aria-label={copy.navLabel} className="hidden justify-self-center xl:block">
             <ul className="flex items-center gap-4">
@@ -567,6 +573,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               <div
                 id={languageId}
                 inert={!languageOpen}
+                data-surface="light"
                 className={cx(
                   disclosureSurface,
                   "min-w-[10rem]",

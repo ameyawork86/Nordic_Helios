@@ -453,7 +453,7 @@ export function TechConsultingPage({ locale }: { locale: Locale }) {
                       key={item}
                       className={`flex gap-12 text-body ${i === 1 ? "text-ink-secondary-on-deep" : "text-ink-secondary"}`}
                     >
-                      <span className={i === 1 ? "text-[var(--color-ref-nordic-aurora)]" : "text-ink-brand"}>
+                      <span className={i === 1 ? "text-ink-highlight-on-deep" : "text-ink-brand"}>
                         <CheckIcon />
                       </span>
                       {item}

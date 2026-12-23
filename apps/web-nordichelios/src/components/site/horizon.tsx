@@ -91,13 +91,13 @@ export function Horizon() {
           <circle cx="1060" cy="190" r="64" fill="url(#horizon-sun)" />
         </g>
         <g {...layer(28)}>
-          <path d={paths.fell} fill="color-mix(in srgb, var(--color-ref-teal-700) 22%, var(--color-ref-nordic-frost))" />
+          <path d={paths.fell} fill="color-mix(in srgb, var(--color-ref-logo-blue) 22%, var(--color-ref-mist-50))" />
         </g>
-        <g {...layer(16)} fill="color-mix(in srgb, var(--color-ref-navy-900) 42%, var(--color-ref-nordic-frost))">
+        <g {...layer(16)} fill="color-mix(in srgb, var(--color-ref-navy-900) 42%, var(--color-ref-mist-50))">
           <path d={paths.far} />
           <path d={paths.farTrees} />
         </g>
-        <g {...layer(8)} fill="var(--color-ref-nordic-spruce)">
+        <g {...layer(8)} fill="var(--color-ref-night-950)">
           <path d={paths.near} />
           <path d={paths.nearTrees} />
         </g>

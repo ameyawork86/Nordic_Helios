@@ -48,44 +48,61 @@
   --color-ref-nordic-spruce: #16332e;
   --color-ref-nordic-aurora: #3fb59b; /* decoration only */
 
+  /* Benelux line (project owner, 22 Dec 2026): the site takes the Helios
+     Benelux palette (helios_benelux/packages/brand-tokens/css/benelux.css
+     and its globals.css). Navy carries actions and headings, oranje is the
+     accent, night is the deep band, mist and warm white are the grounds.
+     The Nordic refs above stay for the style guide but no semantic token
+     points at them any more. */
+  --color-ref-oranje-500: #ff7a1a; /* accent on dark grounds */
+  --color-ref-oranje-700: #c2410c; /* links and ticks on light, 5.18:1 on white */
+  --color-ref-oranje-50: #fff6ec; /* hover of the white button on dark */
+  --color-ref-night-950: #001b29; /* deep band, primary hover */
+  --color-ref-warm-white: #fbfaf7; /* page ground */
+  --color-ref-slate-150: #c3d5de; /* secondary text on dark, 8.4:1 on Navy */
+  --color-ref-logo-blue: #5e83c5; /* logo light, decoration only */
+  --color-ref-green-700: #1f7a4d; /* success */
+  --color-ref-red-800: #b42318; /* error */
+
   /* ------------------------------------------------------------------ */
   /* Tier 2: semantic colours (PRD 4.3.2)                               */
   /* ------------------------------------------------------------------ */
 
   /* Grounds and surfaces */
-  --color-bg-page: var(--color-ref-nordic-paper);
+  --color-bg-page: var(--color-ref-warm-white);
   --color-bg-surface: var(--color-ref-white);
-  --color-bg-section-warm: var(--color-ref-nordic-birch);
-  --color-bg-section-cool: var(--color-ref-nordic-frost);
+  --color-bg-section-warm: var(--color-ref-white);
+  --color-bg-section-cool: var(--color-ref-mist-50);
   --color-bg-subtle: var(--color-ref-mist-50);
   --color-bg-deep: var(--color-ref-navy-900);
-  --color-bg-band-accent: var(--color-ref-nordic-spruce); /* at most one band per page */
+  --color-bg-band-accent: var(--color-ref-night-950); /* at most one band per page */
 
   /* Text */
   --color-text-primary: var(--color-ref-ink-950);
   --color-text-heading-brand: var(--color-ref-navy-900);
   --color-text-secondary: var(--color-ref-slate-600); /* 16px or larger */
   --color-text-meta: var(--color-ref-slate-700); /* below 16px */
-  --color-text-on-deep: var(--color-ref-nordic-paper);
-  --color-text-secondary-on-deep: var(--color-ref-slate-200);
-  --color-text-highlight-on-deep: var(--color-ref-amber-400); /* once per page, dark only */
+  --color-text-on-deep: var(--color-ref-white);
+  --color-text-secondary-on-deep: var(--color-ref-slate-150);
+  --color-text-highlight-on-deep: var(--color-ref-oranje-500); /* dark grounds only */
 
   /* Links */
-  --color-link: var(--color-ref-teal-700); /* always underlined */
-  --color-link-on-deep: var(--color-ref-nordic-paper);
+  --color-link: var(--color-ref-oranje-700); /* always underlined */
+  --color-link-on-deep: var(--color-ref-white);
 
-  /* Actions. Helios Red is the only action colour (4.3.5 rule 1). */
-  --color-action-primary-bg: var(--color-ref-red-600);
-  /* Proposed, closes PRD 4.3.4 [Verify] */
-  --color-action-primary-bg-hover: var(--color-ref-red-700);
+  /* Actions (Benelux line): Navy on light grounds, white with Navy text on
+     dark grounds (see "Surface context"). Hover goes to night or warm white. */
+  --color-action-primary-bg: var(--color-ref-navy-900);
+  --color-action-primary-bg-hover: var(--color-ref-night-950);
   --color-action-primary-fg: var(--color-ref-white);
-  --color-action-primary-border-on-deep: var(--color-ref-nordic-paper);
+  --action-primary-fg: var(--color-ref-white);
+  --color-action-primary-border-on-deep: var(--color-ref-white);
   --color-action-secondary-border: var(--color-ref-navy-900);
-  --color-action-secondary-border-on-deep: var(--color-ref-nordic-paper);
+  --color-action-secondary-border-on-deep: var(--color-ref-white);
 
   /* Borders */
   --color-border-input: var(--color-ref-slate-600);
-  --color-border-accent: var(--color-ref-nordic-spruce); /* Proposed, v0.3 */
+  --color-border-accent: var(--color-ref-oranje-700); /* Benelux accent line */
 
   /* Focus (P4). color.focus.inner is Ink on light and Paper on dark:
      it is set per surface in "Surface context" below. */
@@ -93,23 +110,23 @@
   --color-focus-outer: var(--color-ref-amber-400);
 
   /* Feedback, always with an icon and text */
-  --color-feedback-error: var(--color-ref-red-600);
-  --color-feedback-success: var(--color-ref-nordic-spruce);
+  --color-feedback-error: var(--color-ref-red-800);
+  --color-feedback-success: var(--color-ref-green-700);
 
   /* Decoration only. Never text, never on light grounds. */
-  --color-decor-aurora: var(--color-ref-nordic-aurora);
-  /* Proposed (step 5): the hero sun glow, red core to amber halo. Decoration
-     only, on Navy only (brand kit "sun as light", inspiration board move 3). */
-  --color-decor-sun-core: var(--color-ref-red-600);
+  --color-decor-aurora: var(--color-ref-oranje-500); /* Benelux accent light */
+  /* The hero sun glow, oranje core to amber halo (Benelux glow-1/glow-2).
+     Decoration only, on Navy only (brand kit "sun as light"). */
+  --color-decor-sun-core: var(--color-ref-oranje-500);
   --color-decor-sun-halo: var(--color-ref-amber-400);
 
   /* ------------------------------------------------------------------ */
   /* Tier 3: component tokens (PRD 4.3.2, Proposed, v0.3)               */
   /* ------------------------------------------------------------------ */
   --panel-form-bg: var(--color-bg-surface);
-  --panel-attribution-bg: var(--color-ref-nordic-frost);
+  --panel-attribution-bg: var(--color-ref-mist-50);
   --panel-takeaways-bg: var(--color-bg-surface);
-  --strip-prototype-bg: var(--color-ref-nordic-birch);
+  --strip-prototype-bg: var(--color-ref-mist-50);
 
   /* ------------------------------------------------------------------ */
   /* Non-colour tokens (PRD 4.3.6)                                      */
@@ -217,16 +234,22 @@
 [data-surface="light"] {
   /* Ink inner ring on light surfaces. Never Paper on light (1.06:1). */
   --color-focus-inner: var(--color-ref-ink-950);
-  /* No border needed: Red on Paper is 4.90:1, on White 5.20:1. */
+  /* Navy button, white text (12.5:1). No border needed on light. */
+  --color-action-primary-bg: var(--color-ref-navy-900);
+  --color-action-primary-bg-hover: var(--color-ref-night-950);
+  --action-primary-fg: var(--color-ref-white);
   --action-primary-edge: transparent;
 }
 
 [data-ground="navy"],
 [data-ground="spruce"],
 [data-surface="dark"] {
-  /* Paper inner ring: 12.54:1 on Navy, 12.79:1 on Spruce. */
-  --color-focus-inner: var(--color-ref-nordic-paper);
-  /* P5: 1px Paper border on the red button over Navy or Spruce. */
+  /* White inner ring on Navy and night. */
+  --color-focus-inner: var(--color-ref-white);
+  /* Benelux: on dark grounds the primary button is white with Navy text. */
+  --color-action-primary-bg: var(--color-ref-white);
+  --color-action-primary-bg-hover: var(--color-ref-oranje-50);
+  --action-primary-fg: var(--color-ref-navy-900);
   --action-primary-edge: var(--color-action-primary-border-on-deep);
 }
 
@@ -309,14 +332,14 @@
   --color-ink-highlight-on-deep: var(--color-text-highlight-on-deep);
 
   /* Links: text-link, text-link-on-deep */
-  --color-link: var(--color-ref-teal-700); /* = color.link */
-  --color-link-on-deep: var(--color-ref-nordic-paper); /* = color.link.onDeep */
+  --color-link: var(--color-ref-oranje-700); /* = color.link */
+  --color-link-on-deep: var(--color-ref-white); /* = color.link.onDeep */
 
   /* Actions: bg-action-primary, text-action-primary-fg,
      border-action-primary-edge (context, P5), border-action-secondary … */
   --color-action-primary: var(--color-action-primary-bg);
-  --color-action-primary-hover: var(--color-ref-red-700); /* = color.action.primary.bgHover */
-  --color-action-primary-fg: var(--color-ref-white); /* = color.action.primary.fg */
+  --color-action-primary-hover: var(--color-action-primary-bg-hover); /* follows the surface */
+  --color-action-primary-fg: var(--action-primary-fg); /* follows the surface */
   --color-action-primary-edge: var(--action-primary-edge);
   --color-action-secondary: var(--color-action-secondary-border);
   --color-action-secondary-on-deep: var(--color-action-secondary-border-on-deep);
@@ -334,7 +357,7 @@
   --shadow-float: var(--shadow-floating);
 
   /* Decoration only: border-decor-aurora */
-  --color-decor-aurora: var(--color-ref-nordic-aurora); /* = color.decor.aurora */
+  --color-decor-aurora: var(--color-ref-oranje-500); /* = color.decor.aurora */
 
   /* Tier 3: bg-panel-form, bg-panel-attribution, bg-panel-takeaways,
      bg-strip-prototype */

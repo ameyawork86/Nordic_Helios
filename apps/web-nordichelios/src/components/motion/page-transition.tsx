@@ -184,7 +184,7 @@ export function PageTransition() {
     >
       <div
         ref={backRef}
-        className="absolute inset-x-0 top-0 h-full translate-y-full bg-[var(--color-ref-nordic-aurora)]"
+        className="absolute inset-x-0 top-0 h-full translate-y-full bg-[var(--color-decor-aurora)]"
       />
       <div
         ref={frontRef}

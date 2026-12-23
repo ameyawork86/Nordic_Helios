@@ -12,7 +12,9 @@ import { motionReduced } from "./motion";
  *   (and never the hero H1, the LCP element) waits for script. Without
  *   script, or with reduced motion, everything is simply visible.
  *   The footer wordmark uses a longer fade and rise, and "line" draws
- *   from left to right.
+ *   from left to right. "left" and "right" slide in sideways from that
+ *   side (home intents rows, after the 21st.dev "feature-24" component),
+ *   and data-reveal-delay (ms) staggers siblings.
  * - [data-countup]: counts a numeric figure up once when visible (Futurice
  *   pattern; departs from PRD 6.2.3). Placeholder figures such as "XX+"
  *   have no number and stay static. The animated text is aria-hidden; the
@@ -25,7 +27,7 @@ import { motionReduced } from "./motion";
  * untouched, and progress is kept in WeakSets, not data attributes.
  */
 
-type Variant = "fade" | "wordmark" | "line";
+type Variant = "fade" | "wordmark" | "line" | "left" | "right";
 
 /** Elements already revealed or shown, kept across client navigations. */
 const seen = new WeakSet<HTMLElement>();
@@ -35,7 +37,7 @@ const holds = new WeakMap<HTMLElement, Animation[]>();
 
 function variantOf(el: HTMLElement): Variant {
   const v = el.dataset.revealVariant;
-  return v === "wordmark" || v === "line" ? v : "fade";
+  return v === "wordmark" || v === "line" || v === "left" || v === "right" ? v : "fade";
 }
 
 /** Token values, read from CSS so motion stays token-driven. */
@@ -55,6 +57,10 @@ function frames(el: HTMLElement, distance: string) {
   const variant = variantOf(el);
   if (variant === "line") {
     return { targets: [el], hidden: { scale: "0 1" }, shown: { scale: "1 1" }, factor: 3 };
+  }
+  if (variant === "left" || variant === "right") {
+    const x = variant === "left" ? `calc(${distance} * -2)` : `calc(${distance} * 2)`;
+    return { targets: [el], hidden: { opacity: 0, translate: `${x} 0` }, shown: { opacity: 1, translate: "0 0" }, factor: 1.2 };
   }
   return {
     targets: [el],
@@ -81,7 +87,11 @@ function reveal(el: HTMLElement) {
   const { duration, easing, distance } = tokens(el);
   const { targets, hidden, shown, factor } = frames(el, distance);
   hold.forEach((a) => a.cancel());
-  targets.forEach((t) => t.animate([hidden, shown], { duration: duration * factor, easing }));
+  const delay = duration ? Number(el.dataset.revealDelay) || 0 : 0;
+  // fill "backwards" holds the hidden frame during the stagger delay.
+  targets.forEach((t) =>
+    t.animate([hidden, shown], { duration: duration * factor, easing, delay, fill: "backwards" }),
+  );
 }
 
 function countUp(el: HTMLElement) {

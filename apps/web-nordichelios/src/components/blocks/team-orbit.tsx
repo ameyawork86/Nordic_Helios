@@ -76,7 +76,7 @@ export function TeamOrbit({ card }: { card: HeroCard }) {
                 <span className="orbit-chip inline-flex items-center gap-8 rounded-pill border border-input/20 bg-surface py-8 pr-16 pl-12 text-ui font-medium whitespace-nowrap text-ink shadow-lift">
                   <span
                     aria-hidden="true"
-                    className="size-8 rounded-full bg-[var(--color-ref-nordic-aurora)]"
+                    className="size-8 rounded-full bg-[var(--color-decor-aurora)]"
                   />
                   {role}
                 </span>
@@ -94,7 +94,7 @@ export function TeamOrbit({ card }: { card: HeroCard }) {
                 <span className="inline-flex items-center gap-8 rounded-pill bg-surface-deep px-12 py-4 text-ui whitespace-nowrap text-ink-on-deep shadow-lift">
                   <span
                     aria-hidden="true"
-                    className={`size-8 rounded-full ${i === 0 ? "bg-[var(--color-ref-nordic-aurora)]" : "bg-[var(--color-decor-sun-halo)]"}`}
+                    className={`size-8 rounded-full ${i === 0 ? "bg-[var(--color-decor-aurora)]" : "bg-[var(--color-decor-sun-halo)]"}`}
                   />
                   {place}
                 </span>
@@ -125,7 +125,7 @@ export function TeamOrbit({ card }: { card: HeroCard }) {
         >
           <span
             aria-hidden="true"
-            className="pulse-dot size-8 rounded-full bg-[var(--color-ref-nordic-aurora)] text-[var(--color-ref-nordic-aurora)]"
+            className="pulse-dot size-8 rounded-full bg-[var(--color-decor-aurora)] text-[var(--color-decor-aurora)]"
           />
           <span className="text-ink-brand">{card.title}</span>
           <span aria-hidden="true" className="text-ink-meta">

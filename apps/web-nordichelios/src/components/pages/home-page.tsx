@@ -1,15 +1,34 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
 import { ArticleCard } from "@/components/blocks/article-card";
-import { Hero } from "@/components/blocks/hero";
 import { ProcessStepper } from "@/components/blocks/process-stepper";
-import { ProofStrip } from "@/components/blocks/proof-strip";
 import { ReferenceCard } from "@/components/blocks/reference-card";
-import { StackScroller } from "@/components/blocks/services-stack";
 import { TeamBuilder } from "@/components/blocks/team-builder";
 import { ArrowLink, Button, Container, Section } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { CheckPoint, FeatureMedia, FeatureRow, Rise, TagMarquee, type FeatureTag } from "@/components/ui/feature-rows";
+import { ResponsiveHeroBanner } from "@/components/ui/responsive-hero-banner";
+import {
+  ArrowUp,
+  Bug,
+  CircleCheck,
+  ClipboardList,
+  FlaskConical,
+  Infinity as InfinityIcon,
+  Layers,
+  Network,
+  PanelsTopLeft,
+  Palette,
+  PiggyBank,
+  Rocket,
+  SearchCheck,
+  Server,
+  Smartphone,
+  Sparkles,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
+import { aiCopy } from "@/lib/content/ai-services";
 import { homeCopy } from "@/lib/content/home";
 import { postById, postHref, posts } from "@/lib/content/insights";
 import { homeStoryIds, stories } from "@/lib/content/references";
@@ -22,9 +41,14 @@ import { anchorId, anchors, pages, languageAlternates } from "@/lib/routes";
  * Home page (PRD 7.6 order; copy file section 2), EN and FI.
  *
  * Redesign 17 Dec 2026 (Proposed):
- *   Hero on a soft aurora field, proof strip on Navy
- *   > What do you need? as three stacked, sticky service cards (teams,
- *     consulting, AI and data after launch; 21st.dev "services-stack")
+ *   Hero banner (21st.dev "responsive-hero-banner", 22 Dec 2026, Benelux
+ *     colour line): a toned Lapland photo on navy night, the H1 in two
+ *     lines (the last sentence in oranje), the newest insight as the
+ *     badge, and the proof figures in a glass row (they replace the
+ *     separate proof strip on Navy)
+ *   > What do you need? as three alternating feature rows (teams,
+ *     consulting, AI; 21st.dev "feature-24", 21 Dec 2026): a photo with
+ *     a decorative overlay beside the text
  *   > How the hybrid model works as a scroll-linked stepper with line art
  *     (21st.dev "process-stepper-line-art") and the Nordic lead card
  *   > References: one wide feature card and two cards (thoughtbot)
@@ -47,80 +71,34 @@ export function homeMetadata(locale: Locale): Metadata {
 }
 
 const sectionSpace = "py-96 lg:py-[8rem]";
+
+/** Splits the H1 before its last sentence: "A. B. C." gives ["A. B.", "C."]. */
+function splitHeadline(h1: string): [string, string | undefined] {
+  const m = h1.match(/^(.*[.!?])\s+(\S[^.!?]*[.!?]?)$/);
+  return m ? [m[1], m[2]] : [h1, undefined];
+}
 const sectionTitle = "text-section text-ink-brand";
+const rowTitle = "text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-ink-brand";
 
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      className="mt-[0.2em] size-16 shrink-0"
-      style={{ strokeWidth: "var(--icon-stroke)" }}
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}
-
-/** One sticky service card. `tone` sets its ground. */
-function StackCard({
-  id,
-  index,
-  tone,
-  image,
-  compact = false,
-  children,
-}: {
-  id?: string;
-  /** No minimum height: for a card with little text. */
-  compact?: boolean;
-  index: number;
-  tone: "white" | "frost" | "navy";
-  image: string;
-  children: ReactNode;
-}) {
-  const dark = tone === "navy";
-  return (
-    <li
-      id={id}
-      className="stack-card scroll-mt-[calc(var(--site-header-height)+var(--space-32))]"
-      style={{ "--stack-i": index } as CSSProperties}
-    >
-      <div
-        data-surface={dark ? "dark" : "light"}
-        className={cx(
-          "stack-card-inner grid overflow-hidden rounded-feature border lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]",
-          !compact && "lg:min-h-[34rem]",
-          tone === "white" && "border-input/20 bg-surface text-ink",
-          tone === "frost" && "border-input/15 bg-surface-cool text-ink",
-          dark && "border-transparent bg-surface-deep text-ink-on-deep",
-        )}
-      >
-        <div className="relative min-h-[14rem] sm:min-h-[18rem] lg:order-last">
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes="(width >= 64rem) 32rem, 100vw"
-            className="object-cover"
-          />
-        </div>
-        <div className={cx("flex flex-col gap-16 p-32 lg:p-48", compact && "lg:justify-center")}>
-          {children}
-        </div>
-      </div>
-    </li>
-  );
-}
+/** Icon per team-builder role, for the role marquee. */
+const roleIcon: Record<string, LucideIcon> = {
+  "business-analyst": ClipboardList,
+  "ux-designer": Palette,
+  architect: Network,
+  backend: Server,
+  frontend: PanelsTopLeft,
+  fullstack: Layers,
+  mobile: Smartphone,
+  tester: Bug,
+  devops: InfinityIcon,
+};
 
 export function HomePage({ locale }: { locale: Locale }) {
   const c = homeCopy[locale];
   const tb = teamBuilderStrings[locale];
+  const ai = aiCopy[locale];
+  const roleTags: FeatureTag[] = tb.roleOptions.map((r) => ({ icon: roleIcon[r.value] ?? Layers, label: r.label }));
+  const roleRows = [roleTags.slice(0, 3), roleTags.slice(3, 6), roleTags.slice(6)];
   const homeStories = homeStoryIds.map((id) => stories.find((s) => s.id === id)!);
   const [featureStory, ...otherStories] = homeStories;
   const ids = {
@@ -134,17 +112,26 @@ export function HomePage({ locale }: { locale: Locale }) {
     return post ? { href: postHref(post, locale), title: post.title[locale] } : undefined;
   };
 
+  const [titleLine1, titleLine2] = splitHeadline(c.h1);
+  const latestPost = posts[0];
+
   return (
     <>
-      <Hero
-        title={c.h1}
-        lead={<span lang={c.answerLang}>{c.answer}</span>}
+      <ResponsiveHeroBanner
+        backgroundImageUrl="/images/aurora2.jpg"
+        badge={
+          latestPost
+            ? { label: c.pillTag, text: latestPost.title[locale], href: postHref(latestPost, locale) }
+            : undefined
+        }
+        title={titleLine1}
+        titleLine2={titleLine2}
+        description={<span lang={c.answerLang}>{c.answer}</span>}
         primary={{ label: c.primary, href: anchors.buildTeam[locale] }}
         secondary={{ label: c.secondary, href: pages.contact[locale] }}
-        card={c.heroCard}
-      >
-        <ProofStrip title={c.proofTitle} items={c.proof} />
-      </Hero>
+        statsTitle={c.proofTitle}
+        stats={c.proof}
+      />
 
       {/* What do you need? Two intents (delivery plan, Website 1) and the P2 AI offer. */}
       <Section aria-labelledby="home-intents-title" spacing="none" className={sectionSpace}>
@@ -156,76 +143,165 @@ export function HomePage({ locale }: { locale: Locale }) {
             <p className="max-w-[52ch] text-lead text-ink-secondary">{c.metaDescription}</p>
           </div>
 
-          <StackScroller className="mt-48 grid gap-24 lg:mt-64 lg:gap-48">
-            <StackCard id={ids.teams} index={0} tone="white" image="/images/teamlaptops.jpg">
-              <h3 className="text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-ink-brand">
-                {c.teamCard.title}
-              </h3>
-              <p className="max-w-[52ch] text-body text-ink-secondary">{c.teamCard.text}</p>
-              <div className="mt-8">
-                <p className="text-ui text-ink">{c.rolesTitle}</p>
-                <ul className="mt-12 flex flex-wrap gap-8">
-                  {tb.roleOptions.map((role) => (
-                    <li
-                      key={role.value}
-                      className="rounded-pill border border-input/35 px-12 py-4 text-ui font-medium text-ink"
-                    >
-                      {role.label}
-                    </li>
-                  ))}
+          <div className="mt-48 grid gap-16 lg:mt-64 lg:gap-24">
+            {/* Dedicated team: photo left with the roles drifting across it. */}
+            <FeatureRow
+              id={ids.teams}
+              tone="frost"
+              labelledBy={`${ids.teams}-title`}
+              media={
+                <FeatureMedia src="/images/teamlaptops.jpg">
+                  <TagMarquee rows={roleRows} />
+                </FeatureMedia>
+              }
+            >
+              <Rise from="right" className="flex flex-col gap-12">
+                <p className="w-fit rounded-pill border border-input/35 px-12 py-4 text-ui font-medium text-ink">
+                  {c.heroCard.status}
+                </p>
+                <h3 id={`${ids.teams}-title`} className={rowTitle}>
+                  {c.teamCard.title}
+                </h3>
+                <p className="max-w-[52ch] text-body text-ink-secondary">{c.teamCard.text}</p>
+              </Rise>
+              <ul className="sr-only" aria-label={c.rolesTitle}>
+                {tb.roleOptions.map((role) => (
+                  <li key={role.value}>{role.label}</li>
+                ))}
+              </ul>
+              <Rise from="right" delay={100}>
+                <ul className="grid gap-12">
+                  <CheckPoint title={c.heroCard.leadRole}>{c.heroCard.leadText}</CheckPoint>
+                  <CheckPoint title={c.heroCard.title}>{c.heroCard.teamRole}</CheckPoint>
                 </ul>
-              </div>
-              <div className="mt-auto pt-16">
+              </Rise>
+              <Rise from="right" delay={200}>
                 <Button href={anchors.buildTeam[locale]} arrow>
                   {c.teamCard.link}
                 </Button>
-              </div>
-            </StackCard>
+              </Rise>
+            </FeatureRow>
 
-            <StackCard id={ids.consulting} index={1} tone="frost" image="/images/workshop.jpg">
-              <h3 className="text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-ink-brand">
-                {c.consultingTitle}
-              </h3>
-              <p className="max-w-[52ch] text-body text-ink-secondary">{c.consultingCard.text}</p>
-              <div className="grid gap-24 sm:grid-cols-2">
-                {c.consultingGroups.map((g) => (
-                  <div key={g.title}>
-                    <h4 className="text-ui text-ink">{g.title}</h4>
-                    <ul className="mt-12 grid gap-8">
-                      {g.items.map((item) => (
-                        <li key={item} className="flex gap-8 text-body text-ink-secondary">
-                          <span className="text-ink-brand">
-                            <CheckIcon />
+            {/* Tech consulting: text left, photo right with the two goals. */}
+            <FeatureRow
+              id={ids.consulting}
+              tone="birch"
+              side="end"
+              labelledBy={`${ids.consulting}-title`}
+              media={
+                <FeatureMedia src="/images/workshop.jpg">
+                  <div className="flex h-full items-center justify-center p-24">
+                    <div className="feature-glass">
+                      {c.consultingGroups.map((g, i) => {
+                        const Icon = i === 0 ? Rocket : PiggyBank;
+                        return (
+                          <div key={g.title} className="feature-option" data-selected={i === 0 || undefined}>
+                            <span className="feature-option-icon">
+                              <Icon className="size-16" strokeWidth={1.75} />
+                            </span>
+                            {g.title}
+                          </div>
+                        );
+                      })}
+                      <div className="flex flex-wrap gap-8 pt-4">
+                        {c.consultingGroups[0].items.map((item) => (
+                          <span key={item} className="feature-pill">
+                            {item}
                           </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </FeatureMedia>
+              }
+            >
+              <Rise from="left" className="flex flex-col gap-12">
+                <h3 id={`${ids.consulting}-title`} className={rowTitle}>
+                  {c.consultingTitle}
+                </h3>
+                <p className="max-w-[52ch] text-body text-ink-secondary">{c.consultingCard.text}</p>
+              </Rise>
+              <div className="grid gap-24 sm:grid-cols-2">
+                {c.consultingGroups.map((g, i) => (
+                  <Rise key={g.title} from="left" delay={100 * (i + 1)}>
+                    <h4 className="flex items-center gap-8 text-ui text-ink">
+                      <CircleCheck className="size-[1.15em] shrink-0 text-ink-brand" strokeWidth={1.75} aria-hidden="true" />
+                      {g.title}
+                    </h4>
+                    <ul className="mt-12 grid gap-8 ps-[calc(1.15em+var(--space-8))]">
+                      {g.items.map((item) => (
+                        <li key={item} className="text-body text-ink-secondary">
                           {item}
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </Rise>
                 ))}
               </div>
-              <div className="mt-auto pt-16">
+              <Rise from="left" delay={300}>
                 <Button href={pages.contact[locale]} variant="secondary" arrow>
                   {c.secondary}
                 </Button>
-              </div>
-            </StackCard>
+              </Rise>
+            </FeatureRow>
 
-            <StackCard index={2} tone="navy" image="/images/dashlaptop.jpg" compact>
-              <p className="w-fit rounded-pill border border-ink-secondary-on-deep/50 px-12 py-4 text-ui font-medium text-ink-secondary-on-deep">
-                {c.aiTag}
-              </p>
-              <h3 className="text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-ink-on-deep">
-                {c.aiStrip.title}
-              </h3>
-              <p className="max-w-[52ch] text-body text-ink-secondary-on-deep">{c.aiStrip.text}</p>
-              <div className="mt-auto pt-16">
+            {/* AI services on Navy: photo left with an AI prompt mockup. */}
+            <FeatureRow
+              tone="navy"
+              labelledBy="home-ai-title"
+              media={
+                <FeatureMedia src="/images/dashlaptop.jpg">
+                  <div className="flex h-full items-center justify-center p-24">
+                    <div className="feature-glass">
+                      <div className="flex flex-wrap justify-center gap-8">
+                        {ai.steps.slice(0, 3).map((s, i) => {
+                          const Icon = [SearchCheck, Target, FlaskConical][i];
+                          return (
+                            <span key={s.title} className="feature-pill">
+                              <Icon className="size-[1.1em]" strokeWidth={1.75} />
+                              {s.title}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <div className="feature-prompt">
+                        <Sparkles className="size-16 shrink-0" strokeWidth={1.75} />
+                        <span className="truncate">{ai.items[2].title}</span>
+                        <span className="feature-caret" />
+                        <span className="feature-send">
+                          <ArrowUp className="size-16" strokeWidth={2} />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </FeatureMedia>
+              }
+            >
+              <Rise from="right" className="flex flex-col gap-12">
+                <p className="w-fit rounded-pill border border-ink-secondary-on-deep/50 px-12 py-4 text-ui font-medium text-ink-secondary-on-deep">
+                  {c.aiTag}
+                </p>
+                <h3 id="home-ai-title" className={cx(rowTitle, "text-ink-on-deep")}>
+                  {c.aiStrip.title}
+                </h3>
+                <p className="max-w-[52ch] text-body text-ink-secondary-on-deep">{c.aiStrip.text}</p>
+              </Rise>
+              <Rise from="right" delay={100}>
+                <ul className="grid gap-12">
+                  {[ai.items[2], ai.items[5]].map((item) => (
+                    <CheckPoint key={item.title} title={item.title} dark>
+                      {item.text}
+                    </CheckPoint>
+                  ))}
+                </ul>
+              </Rise>
+              <Rise from="right" delay={200}>
                 <Button href={pages.aiServices[locale]} variant="secondary" arrow>
                   {c.aiLink}
                 </Button>
-              </div>
-            </StackCard>
-          </StackScroller>
+              </Rise>
+            </FeatureRow>
+          </div>
         </Container>
       </Section>
 

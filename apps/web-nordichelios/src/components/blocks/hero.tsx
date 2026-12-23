@@ -37,7 +37,8 @@ export function SunGlow({ className }: { className?: string }) {
 }
 
 /**
- * Soft aurora and midnight-sun light behind a hero. Decoration only.
+ * Soft light behind an inner-page hero (Benelux line, 22 Dec 2026: the
+ * logo blue and the amber and oranje sun, as on Helios Benelux). Decoration only.
  * `quiet` lowers it for inner pages.
  */
 export function AuroraField({ quiet = false }: { quiet?: boolean }) {
@@ -51,7 +52,7 @@ export function AuroraField({ quiet = false }: { quiet?: boolean }) {
         height: "34vw",
         left: "-8vw",
         top: "-10vw",
-        background: "color-mix(in srgb, var(--color-decor-aurora) 55%, transparent)",
+        background: "color-mix(in srgb, var(--color-ref-logo-blue) 34%, transparent)",
         "--drift": "28s",
         "--dx": "8%",
         "--dy": "6%",
@@ -61,7 +62,7 @@ export function AuroraField({ quiet = false }: { quiet?: boolean }) {
         height: "30vw",
         left: "30vw",
         top: "-14vw",
-        background: "color-mix(in srgb, var(--color-ref-teal-700) 30%, transparent)",
+        background: "color-mix(in srgb, var(--color-decor-sun-halo) 26%, transparent)",
         "--drift": "34s",
         "--dx": "-6%",
         "--dy": "8%",
